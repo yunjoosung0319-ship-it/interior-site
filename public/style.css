@@ -123,3 +123,7 @@ a.term{color:inherit;text-decoration:underline dotted var(--accent);text-underli
 
 .gjump{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.gjump .chip{text-decoration:none}
 .gh{font-size:15px;margin:22px 0 2px;color:var(--accent,#b4552d);scroll-margin-top:70px}.gh span{color:var(--muted);font-weight:400;font-size:13px}
+
+.plcard{padding:10px}.plwrap{width:100%;overflow:hidden;border-radius:8px}#plCv{display:block;touch-action:none;cursor:grab;border-radius:8px}#plCv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#plList .chip small{color:var(--muted);font-size:11px}.btn:disabled{opacity:.45;cursor:default}
+#plList .chip.on small{color:inherit;opacity:.85}

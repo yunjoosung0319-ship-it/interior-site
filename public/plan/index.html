@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무료 배치 도면 그리기: 방 크기와 가구 배치 (집·가게) · 윤주성 인테리어 저장소</title>
+<meta name="description" content="방 가로·세로를 정하고 가구와 집기를 사각형·원으로 놓아 보는 무료 배치도. 연필·펜 스케치 느낌, 가로·세로·높이 표시, 이미지로 저장할 수 있습니다.">
+<link rel="canonical" href="https://interior.yoonjoosung.com/plan/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="윤주성 인테리어 저장소">
+<meta property="og:title" content="무료 배치 도면 그리기: 방 크기와 가구 배치 (집·가게)"><meta property="og:description" content="방 가로·세로를 정하고 가구와 집기를 사각형·원으로 놓아 보는 무료 배치도. 연필·펜 스케치 느낌, 가로·세로·높이 표시, 이미지로 저장할 수 있습니다.">
+<meta property="og:url" content="https://interior.yoonjoosung.com/plan/"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://interior.yoonjoosung.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://interior.yoonjoosung.com/og.png">
+<meta name="theme-color" content="#b4552d"><meta name="naver-site-verification" content="fa15afa21ecad9c19d080e1e395c8eb98efcf005">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "무료 배치 도면 그리기: 방 크기와 가구 배치 (집·가게)", "description": "방 가로·세로를 정하고 가구와 집기를 사각형·원으로 놓아 보는 무료 배치도. 연필·펜 스케치 느낌, 가로·세로·높이 표시, 이미지로 저장할 수 있습니다.", "url": "https://interior.yoonjoosung.com/plan/", "inLanguage": "ko-KR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><div class="prhead">윤주성 인테리어 저장소 · interior.yoonjoosung.com · <span class="prdate"></span> 인쇄 · 참고용 범위이며 업체 견적을 대신하지 않습니다</div><div class="top"><a class="logo" href="/">윤주성 <span>인테리어 저장소</span></a></div><nav><div class="in"><a href="/cost/">비용 계산</a><a href="/diagnose/">견적 셀프 진단</a><a href="/compare/">업체 비교</a><a href="/check/">체크리스트</a><a href="/qty/">자재 수량</a><a href="/plan/" class="on">배치 도면</a><a href="/words/">용어 사전</a><a href="/guide/">정보 글</a></div></nav><main><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+<h1 style="font-size:22px;margin:0 0 4px">배치 도면 그리기</h1>
+<p class="hint" style="margin:0 0 12px">방 크기를 정하고 가구나 집기를 사각형·원으로 놓아 보는 간단한 배치도입니다. 집(주거)과 가게(상가) 모두 쓸 수 있어요. 정확한 설계 도면이 아니라 "이렇게 놓으면 들어갈까"를 미리 보는 용도이며, 단위는 cm입니다.</p>
+<div class="card">
+  <div class="grid">
+    <div><label for="plRW">방 가로 (cm)</label><input id="plRW" type="number" inputmode="numeric" min="50" step="10"></div>
+    <div><label for="plRD">방 세로 (cm)</label><input id="plRD" type="number" inputmode="numeric" min="50" step="10"></div>
+  </div>
+  <div class="seg" role="radiogroup" aria-label="선 느낌" style="margin-top:10px">
+    <label><input type="radio" name="plPen" value="pencil"> 연필</label>
+    <label><input type="radio" name="plPen" value="pen"> 펜</label>
+  </div>
+  <div class="presets" style="margin-top:10px">
+    <button type="button" class="chip" id="plAddR">+ 사각형</button>
+    <button type="button" class="chip" id="plAddC">+ 원</button>
+    <button type="button" class="chip" id="plAddZ">+ 구역(점선)</button>
+  </div>
+  <p class="hint" style="margin:8px 0 4px">이름을 눌러 바로 추가할 수도 있어요. 크기는 추가한 뒤 아래에서 바꾸세요.</p>
+  <div class="presets" id="plNames">
+    <button type="button" class="chip">침대</button><button type="button" class="chip">소파</button><button type="button" class="chip">식탁</button><button type="button" class="chip">책상</button><button type="button" class="chip">옷장</button><button type="button" class="chip">냉장고</button><button type="button" class="chip">수납장</button><button type="button" class="chip">카운터</button><button type="button" class="chip">진열대</button><button type="button" class="chip">테이블</button><button type="button" class="chip">의자</button><button type="button" class="chip" data-z="1">주방</button><button type="button" class="chip" data-z="1">욕실</button><button type="button" class="chip" data-z="1">창고</button>
+  </div>
+</div>
+<div class="card plcard">
+  <div id="plWrap" class="plwrap"><canvas id="plCv" tabindex="0" aria-label="배치 도면. 도형을 눌러 선택하고 끌어서 옮길 수 있습니다. 선택 후 화살표 키로 5cm씩 움직입니다."></canvas></div>
+  <p class="hint" style="margin:8px 0 0">도형을 눌러 선택하고 끌어서 옮기세요. 5cm 단위로 맞춰지고, 선택하면 왼쪽·위쪽 벽까지 거리가 보여요.</p>
+</div>
+<div class="card">
+  <p id="plNone" class="muted" style="margin:0">도면에서 도형을 누르면 여기서 이름과 크기를 바꿀 수 있어요.</p>
+  <div id="plSel" hidden>
+    <div class="grid">
+      <div style="grid-column:1/-1"><label for="plName">이름 (한글·영어)</label><input id="plName" type="text" maxlength="24" placeholder="예: 소파, Sofa"></div>
+      <div><label for="plW">가로 (cm)</label><input id="plW" type="number" inputmode="numeric" min="1" step="5"></div>
+      <div><label for="plD">세로 (cm)</label><input id="plD" type="number" inputmode="numeric" min="1" step="5"></div>
+      <div><label for="plH">높이 (cm, 선택)</label><input id="plH" type="number" inputmode="numeric" min="1" step="5"></div>
+      <div><label for="plShape">모양</label><select id="plShape"><option value="rect">사각형</option><option value="circle">원</option><option value="zone">구역(점선)</option></select></div>
+    </div>
+    <div class="presets" style="margin-top:10px">
+      <button type="button" class="chip" id="plRot">90° 돌리기</button>
+      <button type="button" class="chip" id="plDup">복제</button>
+      <button type="button" class="chip" id="plDel">삭제</button>
+    </div>
+  </div>
+  <h2 style="margin-top:14px">놓은 것</h2>
+  <div class="presets" id="plList"></div>
+  <div class="row noprint" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn" id="plPng">이미지로 저장</button>
+    <button type="button" class="btn ghost" id="plUndo">되돌리기</button>
+    <button type="button" class="btn ghost" id="plClear">새 도면</button>
+  </div>
+  <p class="hint" style="margin:10px 0 0">그린 도면은 이 기기 브라우저에만 저장됩니다. 업체와 상담할 때 이미지로 저장해 보여 주면 원하는 배치를 설명하기 쉬워요. 구조 변경이나 설비 위치는 현장 확인이 필요합니다.</p>
+</div></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
+<p><a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · 비용 범위 참고: 아정당 「아파트 리모델링 비용 평당 가격」(2026-06 갱신)</p></footer><script src="/app.js"></script>
+</body>
+</html>
