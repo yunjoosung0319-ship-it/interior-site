@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인테리어 체크리스트: 집 상태 점검·계약·공사·입주 하자, 상가 계약 전 점검 · 윤주성 인테리어 저장소</title>
+<meta name="description" content="집 보러 갈 때 볼 것, 계약 전 견적서, 공사 중 현장, 입주 전 하자, 가게(상가) 계약 전 현장 점검까지 단계별로 체크하고 인쇄할 수 있습니다.">
+<link rel="canonical" href="https://interior.yoonjoosung.com/check/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="윤주성 인테리어 저장소">
+<meta property="og:title" content="인테리어 체크리스트: 집 상태 점검·계약·공사·입주 하자, 상가 계약 전 점검"><meta property="og:description" content="집 보러 갈 때 볼 것, 계약 전 견적서, 공사 중 현장, 입주 전 하자, 가게(상가) 계약 전 현장 점검까지 단계별로 체크하고 인쇄할 수 있습니다.">
+<meta property="og:url" content="https://interior.yoonjoosung.com/check/"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://interior.yoonjoosung.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://interior.yoonjoosung.com/og.png">
+<meta name="theme-color" content="#b4552d"><meta name="naver-site-verification" content="fa15afa21ecad9c19d080e1e395c8eb98efcf005">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "인테리어 체크리스트: 집 상태 점검·계약·공사·입주 하자, 상가 계약 전 점검", "description": "집 보러 갈 때 볼 것, 계약 전 견적서, 공사 중 현장, 입주 전 하자, 가게(상가) 계약 전 현장 점검까지 단계별로 체크하고 인쇄할 수 있습니다.", "url": "https://interior.yoonjoosung.com/check/", "inLanguage": "ko-KR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><div class="prhead">윤주성 인테리어 저장소 · interior.yoonjoosung.com · <span class="prdate"></span> 인쇄 · 참고용 범위이며 업체 견적을 대신하지 않습니다</div><div class="top"><a class="logo" href="/">윤주성 <span>인테리어 저장소</span></a></div><nav><div class="in"><a href="/cost/">비용 계산</a><a href="/diagnose/">견적 셀프 진단</a><a href="/compare/">업체 비교</a><a href="/check/" class="on">체크리스트</a><a href="/qty/">자재 수량</a><a href="/words/">용어 사전</a><a href="/guide/">정보 글</a></div></nav><main><div class="card">
+  <h1 style="font-size:22px;margin:0 0 4px">인테리어 체크리스트 (아파트·주택, 상가)</h1>
+  <p class="hint">한 번에 한 단계만 보면 됩니다. 집을 보러 가서는 집 상태를, 계약 전에는 견적서를, 공사 중에는 현장을, 입주 전에는 하자를 확인하세요. 체크한 내용은 이 기기에만 저장됩니다.</p>
+  <p class="hint" style="margin-top:-4px"><b>집 상태 점검</b>과 <b>상가(가게) 계약 전</b>은 인테리어 업체를 8년 운영하며 현장에서 쓰던 점검표에서, 직접 볼 수 있는 항목만 골라 쉬운 말로 고친 것입니다. 가게 창업을 준비한다면 상가 탭을 보세요.</p>
+  <div class="progress"><i id="chkBar"></i></div>
+  <p class="muted" id="chkTxt" style="margin:0 0 6px;font-size:14px"></p>
+  <div id="chkList"></div>
+  <div class="row"><button class="btn" onclick="window.print()">인쇄·PDF 저장</button><button class="btn ghost" id="chkReset">처음부터</button></div>
+</div>
+<div class="card noprint" id="dfCard">
+  <h2 style="font-size:19px;margin:0 0 4px">하자 보수 요청 문자 만들기</h2>
+  <p class="hint">입주 전 점검에서 찾은 하자를 한 줄씩 적으면, 업체에 보낼 문자를 만들어 줍니다. 적은 내용은 이 기기에만 저장됩니다.</p>
+  <div class="grid">
+    <div><label for="dfHome">우리 집</label><input id="dfHome" type="text" placeholder="○○아파트 101동 1203호"></div>
+    <div><label for="dfDue">보수 희망 날짜</label><input id="dfDue" type="date"></div>
+  </div>
+  <div id="dfRows"></div>
+  <div class="row"><button class="btn ghost" type="button" id="dfAdd">+ 하자 한 줄 추가</button></div>
+  <label for="dfOut" style="margin-top:12px">보낼 문자</label>
+  <textarea id="dfOut" rows="9" readonly style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)"></textarea>
+  <div class="row"><button class="btn" type="button" id="dfCopy">문자 복사</button><button class="btn ghost" type="button" id="dfClear">비우기</button></div>
+  <p class="hint" style="margin-top:8px">사진은 문자에 따로 붙여 주세요. 사진 번호를 적어 두면 어느 사진이 어느 하자인지 업체가 바로 압니다. 자세한 방법은 <a href="/guide/defect-request/">하자 보수 요청 글</a>을 보세요.</p>
+</div><aside class="card promo"><b>공사 끝날 때까지 파일 하나로 관리하고 싶다면</b><p>업체 견적 비교, 6주 공정표, 지출 기록, 하자 목록, 체크리스트 105항목, 업체가 쓰던 주거·상가 현장 점검표 원본 227항목을 엑셀(구글 시트 호환) 한 파일에 담았습니다.</p><a class="btn" href="https://yunjoosung.gumroad.com/l/interior-sheet" target="_blank" rel="noopener">견적 비교·공정 관리 시트 보기 (9,900원)</a><p class="muted" style="font-size:12px;margin:8px 0 0">이 사이트를 만든 사람이 직접 판매하는 유료 파일입니다. 사이트의 무료 도구는 그대로 무료입니다.</p></aside></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
+<p><a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · 비용 범위 참고: 아정당 「아파트 리모델링 비용 평당 가격」(2026-06 갱신)</p></footer><script src="/app.js"></script>
+</body>
+</html>

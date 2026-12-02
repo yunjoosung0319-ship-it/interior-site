@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도배지·바닥재·타일·페인트 수량 계산기 · 윤주성 인테리어 저장소</title>
+<meta name="description" content="방 크기와 자재 규격으로 도배지 롤 수, 바닥재 박스, 타일 장수, 페인트 양을 계산합니다.">
+<link rel="canonical" href="https://interior.yoonjoosung.com/qty/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="윤주성 인테리어 저장소">
+<meta property="og:title" content="도배지·바닥재·타일·페인트 수량 계산기"><meta property="og:description" content="방 크기와 자재 규격으로 도배지 롤 수, 바닥재 박스, 타일 장수, 페인트 양을 계산합니다.">
+<meta property="og:url" content="https://interior.yoonjoosung.com/qty/"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://interior.yoonjoosung.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://interior.yoonjoosung.com/og.png">
+<meta name="theme-color" content="#b4552d"><meta name="naver-site-verification" content="fa15afa21ecad9c19d080e1e395c8eb98efcf005">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "도배지·바닥재·타일·페인트 수량 계산기", "description": "방 크기와 자재 규격으로 도배지 롤 수, 바닥재 박스, 타일 장수, 페인트 양을 계산합니다.", "url": "https://interior.yoonjoosung.com/qty/", "inLanguage": "ko-KR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><div class="prhead">윤주성 인테리어 저장소 · interior.yoonjoosung.com · <span class="prdate"></span> 인쇄 · 참고용 범위이며 업체 견적을 대신하지 않습니다</div><div class="top"><a class="logo" href="/">윤주성 <span>인테리어 저장소</span></a></div><nav><div class="in"><a href="/cost/">비용 계산</a><a href="/diagnose/">견적 셀프 진단</a><a href="/compare/">업체 비교</a><a href="/check/">체크리스트</a><a href="/qty/" class="on">자재 수량</a><a href="/words/">용어 사전</a><a href="/guide/">정보 글</a></div></nav><main><h1 style="font-size:22px;margin:0 0 4px">자재 수량 계산기</h1>
+<p class="hint" style="margin:0 0 12px">도배지, 바닥재, 타일, 페인트를 얼마나 사야 하는지 방 크기로 계산합니다.</p>
+<div class="card">
+  <h2>도배지 계산기</h2>
+  <p class="hint">방 가로·세로·천장 높이로 필요한 롤 수를 계산합니다. 무늬를 맞춰야 하는 벽지는 1롤 더 준비하세요.</p>
+  <div class="grid">
+    <div><label for="wW">방 가로 (m)</label><input id="wW" type="number" inputmode="decimal" value="3.6" step="0.1"></div>
+    <div><label for="wD">방 세로 (m)</label><input id="wD" type="number" inputmode="decimal" value="3.0" step="0.1"></div>
+    <div><label for="wH">천장 높이 (m)</label><input id="wH" type="number" inputmode="decimal" value="2.3" step="0.05"></div>
+    <div><label for="wOpen">문·창 개수</label><input id="wOpen" type="number" inputmode="numeric" value="2" min="0"></div>
+    <div><label for="wRoll">벽지 종류</label>
+      <select id="wRoll">
+        <option value="1.06,15.6">실크 광폭 (106cm × 15.6m)</option>
+        <option value="0.93,17.75">합지 광폭 (93cm × 17.75m)</option>
+        <option value="0.53,12.5">합지 소폭 (53cm × 12.5m)</option>
+      </select></div>
+    <div><label for="wCeil">천장도 바르나요?</label>
+      <select id="wCeil"><option value="1" selected>예</option><option value="0">아니오</option></select></div>
+  </div>
+  <div class="result" id="wallOut"></div>
+</div>
+
+<div class="card">
+  <h2>바닥재 계산기</h2>
+  <p class="hint">강마루·장판·데코타일 공통입니다. 박스당 면적은 제품마다 다르니 상품 정보를 보고 넣으세요.</p>
+  <div class="grid">
+    <div><label for="fA">바닥 면적</label><input id="fA" type="number" inputmode="decimal" value="10"></div>
+    <div><label for="fU">단위</label><select id="fU"><option value="py" selected>평</option><option value="m2">㎡</option></select></div>
+    <div><label for="fBox">박스당 면적 (㎡)</label><input id="fBox" type="number" inputmode="decimal" value="3.3" step="0.01"></div>
+    <div><label for="fLoss">여유분</label><select id="fLoss"><option value="0.05">5% (직사각형 방)</option><option value="0.08" selected>8% (보통)</option><option value="0.12">12% (사선 시공·꺾인 곳 많음)</option></select></div>
+  </div>
+  <div class="result" id="floorOut"></div>
+</div>
+
+<div class="card">
+  <h2>타일 계산기</h2>
+  <p class="hint">욕실 벽·바닥, 현관, 주방 벽에 씁니다. 벽은 (둘레 × 높이 − 문·창 면적)으로 넣으세요.</p>
+  <div class="grid">
+    <div><label for="tA">시공 면적 (㎡)</label><input id="tA" type="number" inputmode="decimal" value="20"></div>
+    <div><label for="tW">타일 가로 (mm)</label><input id="tW" type="number" inputmode="numeric" value="300"></div>
+    <div><label for="tH">타일 세로 (mm)</label><input id="tH" type="number" inputmode="numeric" value="600"></div>
+    <div><label for="tBox">박스당 장수</label><input id="tBox" type="number" inputmode="numeric" value="8"></div>
+    <div><label for="tLoss">여유분</label><select id="tLoss"><option value="0.07">7% (큰 면 위주)</option><option value="0.1" selected>10% (보통)</option><option value="0.15">15% (작은 공간·사선)</option></select></div>
+  </div>
+  <div class="result" id="tileOut"></div>
+</div>
+
+<div class="card">
+  <h2>페인트 계산기</h2>
+  <p class="hint">수성 페인트 기준입니다. 색이 진하거나 밑색이 비치면 3회를 고르세요.</p>
+  <div class="grid">
+    <div><label for="pA">칠할 면적 (㎡)</label><input id="pA" type="number" inputmode="decimal" value="40"></div>
+    <div><label for="pC">칠 횟수</label><select id="pC"><option>1</option><option selected>2</option><option>3</option></select></div>
+    <div><label for="pR">1L당 칠하는 면적 (㎡)</label><input id="pR" type="number" inputmode="decimal" value="10" step="0.5"></div>
+  </div>
+  <div class="result" id="paintOut"></div>
+</div></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
+<p><a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · 비용 범위 참고: 아정당 「아파트 리모델링 비용 평당 가격」(2026-06 갱신)</p></footer><script src="/app.js"></script>
+</body>
+</html>

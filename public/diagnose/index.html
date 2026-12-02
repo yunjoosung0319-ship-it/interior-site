@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인테리어 견적서 셀프 진단 · 윤주성 인테리어 저장소</title>
+<meta name="description" content="받은 인테리어 견적서 금액을 넣으면 공정별로 높은 곳, 낮은 곳, 빠진 공정을 표시해 줍니다.">
+<link rel="canonical" href="https://interior.yoonjoosung.com/diagnose/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="윤주성 인테리어 저장소">
+<meta property="og:title" content="인테리어 견적서 셀프 진단"><meta property="og:description" content="받은 인테리어 견적서 금액을 넣으면 공정별로 높은 곳, 낮은 곳, 빠진 공정을 표시해 줍니다.">
+<meta property="og:url" content="https://interior.yoonjoosung.com/diagnose/"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://interior.yoonjoosung.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://interior.yoonjoosung.com/og.png">
+<meta name="theme-color" content="#b4552d"><meta name="naver-site-verification" content="fa15afa21ecad9c19d080e1e395c8eb98efcf005">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "인테리어 견적서 셀프 진단", "description": "받은 인테리어 견적서 금액을 넣으면 공정별로 높은 곳, 낮은 곳, 빠진 공정을 표시해 줍니다.", "url": "https://interior.yoonjoosung.com/diagnose/", "inLanguage": "ko-KR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><div class="prhead">윤주성 인테리어 저장소 · interior.yoonjoosung.com · <span class="prdate"></span> 인쇄 · 참고용 범위이며 업체 견적을 대신하지 않습니다</div><div class="top"><a class="logo" href="/">윤주성 <span>인테리어 저장소</span></a></div><nav><div class="in"><a href="/cost/">비용 계산</a><a href="/diagnose/" class="on">견적 셀프 진단</a><a href="/compare/">업체 비교</a><a href="/check/">체크리스트</a><a href="/qty/">자재 수량</a><a href="/words/">용어 사전</a><a href="/guide/">정보 글</a></div></nav><main><div class="card">
+  <h1 style="font-size:22px;margin:0 0 4px">인테리어 견적서 셀프 진단</h1>
+  <p class="hint">받은 견적서의 공정별 금액을 옮겨 적으면, 우리 집 조건에서 보통 범위와 비교해 높은 곳, 낮은 곳, 빠진 공정을 표시해 줍니다. 입력값은 이 기기에만 저장됩니다.</p>
+  <div class="grid">
+    <div><label for="dxPy">공급 평수</label><input id="dxPy" type="number" inputmode="decimal"></div>
+    <div><label for="dxGrade">마감 등급</label><select id="dxGrade"><option value="0">실속</option><option value="1">보통</option><option value="2">고급</option></select></div>
+    <div><label for="dxAge">건물 연식</label><select id="dxAge"><option value="0">15년 미만</option><option value="1">15~25년</option><option value="2">25년 이상</option></select></div>
+    <div><label for="dxBaths">욕실 수</label><input id="dxBaths" type="number" inputmode="numeric" min="0" max="4"></div>
+  </div>
+  <h3 class="noprint">① 견적서 붙여 넣기 (선택)</h3>
+  <p class="hint">견적서 내용을 복사해 붙여 넣거나 한 줄에 한 항목씩 적으면(예: "도배 실크 350만", "목공 일식 6,500,000") 공정을 알아서 나눠 아래 표에 채웁니다.</p>
+  <textarea id="dxPaste" aria-label="견적서 내용 붙여 넣기" rows="5" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px" placeholder="철거 및 폐기물 2,800,000&#10;샷시 KCC 이중창 1,350만&#10;도배 실크 350만&#10;욕실 2개 덧방 900만"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" id="dxParse" type="button">표에 채우기</button><button class="btn ghost" id="dxClear" type="button">표 비우기</button></div>
+  <div id="dxParsed" class="muted" style="font-size:14px;margin-top:6px"></div>
+  <h3>② 공정별 금액 (만원)</h3>
+  <div class="grid" style="margin-bottom:8px">
+    <div><label for="dxVat">견적 금액의 부가세</label><select id="dxVat"><option value="ex">별도 (부가세 빼고 적힘)</option><option value="in">포함 (부가세까지 적힘)</option><option value="unk">모름</option></select></div>
+    <div><label for="dxTotal">견적서에 적힌 총액 (만원, 검산용)</label><input id="dxTotal" type="number" inputmode="numeric" placeholder="선택"></div>
+  </div>
+  <p class="hint">견적서 항목 이름이 달라도 가장 가까운 공정에 넣으세요. 이번에 하지 않는 공정은 비워 두면 됩니다.</p>
+  <div class="tbl"><table class="cmp" id="dxTbl"></table></div>
+  <div class="result" id="dxOut"></div>
+  <div class="row"><button class="btn" onclick="window.print()">인쇄·PDF 저장</button></div>
+</div><aside class="card promo"><b>공사 끝날 때까지 파일 하나로 관리하고 싶다면</b><p>업체 견적 비교, 6주 공정표, 지출 기록, 하자 목록, 체크리스트 105항목, 업체가 쓰던 주거·상가 현장 점검표 원본 227항목을 엑셀(구글 시트 호환) 한 파일에 담았습니다.</p><a class="btn" href="https://yunjoosung.gumroad.com/l/interior-sheet" target="_blank" rel="noopener">견적 비교·공정 관리 시트 보기 (9,900원)</a><p class="muted" style="font-size:12px;margin:8px 0 0">이 사이트를 만든 사람이 직접 판매하는 유료 파일입니다. 사이트의 무료 도구는 그대로 무료입니다.</p></aside></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
+<p><a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · 비용 범위 참고: 아정당 「아파트 리모델링 비용 평당 가격」(2026-06 갱신)</p></footer><script src="/app.js"></script>
+</body>
+</html>

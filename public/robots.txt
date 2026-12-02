@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://interior.yoonjoosung.com/sitemap.xml

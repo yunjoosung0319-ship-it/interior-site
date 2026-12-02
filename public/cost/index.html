@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아파트 인테리어 비용 계산기 (평수·공정별) · 윤주성 인테리어 저장소</title>
+<meta name="description" content="평수, 마감 등급, 연식, 공사 범위로 아파트 인테리어 비용과 공정별 예상 금액을 계산합니다.">
+<link rel="canonical" href="https://interior.yoonjoosung.com/cost/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="윤주성 인테리어 저장소">
+<meta property="og:title" content="아파트 인테리어 비용 계산기 (평수·공정별)"><meta property="og:description" content="평수, 마감 등급, 연식, 공사 범위로 아파트 인테리어 비용과 공정별 예상 금액을 계산합니다.">
+<meta property="og:url" content="https://interior.yoonjoosung.com/cost/"><meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://interior.yoonjoosung.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://interior.yoonjoosung.com/og.png">
+<meta name="theme-color" content="#b4552d"><meta name="naver-site-verification" content="fa15afa21ecad9c19d080e1e395c8eb98efcf005">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "아파트 인테리어 비용 계산기 (평수·공정별)", "description": "평수, 마감 등급, 연식, 공사 범위로 아파트 인테리어 비용과 공정별 예상 금액을 계산합니다.", "url": "https://interior.yoonjoosung.com/cost/", "inLanguage": "ko-KR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><div class="prhead">윤주성 인테리어 저장소 · interior.yoonjoosung.com · <span class="prdate"></span> 인쇄 · 참고용 범위이며 업체 견적을 대신하지 않습니다</div><div class="top"><a class="logo" href="/">윤주성 <span>인테리어 저장소</span></a></div><nav><div class="in"><a href="/cost/" class="on">비용 계산</a><a href="/diagnose/">견적 셀프 진단</a><a href="/compare/">업체 비교</a><a href="/check/">체크리스트</a><a href="/qty/">자재 수량</a><a href="/words/">용어 사전</a><a href="/guide/">정보 글</a></div></nav><main><div class="card">
+  <h1 style="font-size:22px;margin:0 0 4px">아파트 인테리어 비용 계산기</h1>
+  <p class="hint">평수와 공사 범위를 고르면 대략적인 범위를 보여 줍니다. 실제 견적은 현장 상태, 지역, 자재에 따라 달라집니다.</p>
+  <div class="grid">
+    <div><label for="py">공급 평수</label><input id="py" type="number" inputmode="decimal" value="32" min="5" max="100"></div>
+    <div><label for="grade">마감 등급</label>
+      <select id="grade">
+        <option value="0">실속 (기본 자재 위주)</option>
+        <option value="1" selected>보통 (많이 하는 수준)</option>
+        <option value="2">고급 (수입 타일·원목 마루 등)</option>
+      </select></div>
+    <div><label for="age">건물 연식</label>
+      <select id="age">
+        <option value="0">15년 미만</option>
+        <option value="1" selected>15~25년</option>
+        <option value="2">25년 이상 (배관·전기 손볼 가능성 큼)</option>
+      </select></div>
+    <div><label for="baths">욕실 수</label><input id="baths" type="number" inputmode="numeric" value="2" min="0" max="4"></div>
+  </div>
+  <h3>공사 범위</h3>
+  <p class="hint" style="margin:0 0 6px">많이 하는 조합을 누르면 아래 범위가 바로 바뀝니다. 그다음 하나씩 더하거나 빼세요.</p>
+  <div class="presets" id="presets"></div>
+  <div class="seg" id="scope"></div>
+  <p class="hint" id="partNote" style="display:none;margin:6px 0 0">부분 공사는 전체 공사의 일부 비중으로 계산한 값이라, 현장 관리비·최소 인건비 때문에 실제 견적이 더 나올 수 있습니다.</p>
+  <h3>추가 항목</h3>
+  <div class="seg" id="extras"></div>
+  <div class="result" id="costOut"></div>
+</div>
+<div class="card">
+  <b>견적을 이미 받으셨나요?</b>
+  <p class="hint" style="margin:6px 0 0">받은 견적서 금액을 <a href="/diagnose/">견적서 셀프 진단</a>에 넣으면 공정별로 높은지 낮은지, 빠진 공정이 있는지 바로 보여 줍니다. 여러 업체 견적이면 <a href="/compare/">업체 견적 비교표</a>를 쓰세요.</p>
+</div></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
+<p><a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · 비용 범위 참고: 아정당 「아파트 리모델링 비용 평당 가격」(2026-06 갱신)</p></footer><script src="/app.js"></script>
+</body>
+</html>

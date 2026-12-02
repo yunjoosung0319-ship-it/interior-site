@@ -1,0 +1,479 @@
+
+/* ===== 데이터 (단가는 여기서만 고치면 됩니다) ===== */
+// 등급별 평당 올수리 비용(만원). 보통 등급은 아정당 '평당 200~250만 원' 기준.
+const PRICE_DATE = "2026년 6월";
+const PER_PY = [[150,200],[200,250],[260,350]];
+// 올수리 기준 공정별 비중(%). 초안: 실무 확인 후 조정.
+const SCOPE = [
+  ["demo","철거·폐기물",6,"벽지·바닥·욕실·주방 철거와 폐기물 처리"],
+  ["plumb","설비·방수",5,"배관 교체, 방수. 연식이 오래될수록 커짐"],
+  ["window","샷시·창호",18,"브랜드·유리 사양에 따라 차이 큼"],
+  ["wood","목공",10,"천장·몰딩·문틀·가벽"],
+  ["elec","전기·조명",7,"배선 증설, 콘센트, 조명 교체"],
+  ["paper","도배",5,""],
+  ["floor","바닥",8,"강마루 기준"],
+  ["film","필름·도장",5,"문·문틀·몰딩 필름, 벽 도장"],
+  ["bath","욕실",14,"욕실 2개 기준 비중. 개수에 따라 계산"],
+  ["kitchen","주방 가구",10,"싱크대·상판·후드"],
+  ["closet","붙박이장·수납",5,""],
+  ["door","중문",2,""],
+  ["tile","현관·발코니 타일",2,""],
+  ["etc","현장 관리·기타",3,"보양, 청소, 관리비"]
+];
+const EXTRAS = [
+  ["aircon","시스템 에어컨",[300,800],"아정당: 평형대별 300만~800만 원"],
+  ["expand","발코니 확장",[250,700],"초안 범위, 개수·단열 공사에 따라 다름"],
+  ["builtin","주방 빌트인(인덕션 등)",[200,300],"아정당: 평균 200만~300만 원"]
+];
+const AGE_MULT = [1,1.05,1.15];
+const CHECK = [
+  ["범위", [
+    ["공정별로 금액이 나뉘어 있다","'일식', '기타', '총공사비'로 뭉뚱그린 항목이 크면 무엇이 들어갔는지 물어보세요."],
+    ["철거 범위와 폐기물 처리비가 적혀 있다","욕실 타일을 덧방하는지 철거하는지에 따라 금액과 하자 위험이 달라집니다."],
+    ["배관(급수·배수·난방) 교체 여부가 적혀 있다","오래된 아파트에서 공사 중 추가비가 가장 자주 나오는 곳입니다."],
+    ["전기 배선 증설·차단기 교체 여부가 적혀 있다",""],
+    ["확장하는 곳의 단열·결로 대책이 적혀 있다","확장 후 결로·곰팡이 하자가 흔합니다."]
+  ]],
+  ["자재", [
+    ["주요 자재의 브랜드·모델명(또는 등급)이 적혀 있다","같은 '강마루', '실크벽지'여도 제품에 따라 가격이 두세 배 차이 납니다."],
+    ["샷시 브랜드, 유리 두께·종류가 적혀 있다",""],
+    ["욕실 도기·수전 브랜드가 적혀 있다",""],
+    ["수량(평, ㎡, 개, 롤)이 적혀 있다","수량이 없으면 나중에 '생각보다 많이 들었다'며 추가비가 붙을 수 있습니다."]
+  ]],
+  ["돈", [
+    ["부가세 포함 여부가 적혀 있다","견적 금액의 10%가 갈립니다."],
+    ["계약금·중도금·잔금 비율과 시점이 정해져 있다","잔금은 공사 완료와 점검 뒤에 치르는 구조가 안전합니다."],
+    ["추가비가 생기는 조건과 승인 절차가 적혀 있다","'추가 공사는 서면(문자 포함) 동의 후 진행'처럼 적어 두면 분쟁이 줄어듭니다."]
+  ]],
+  ["일정·관리", [
+    ["착공일·완공일과 공정표가 있다",""],
+    ["공사 지연 시 처리(지체상금 등)가 정해져 있다",""],
+    ["관리사무소 공사 신고, 입주민 동의서, 엘리베이터 보양을 누가 하는지 정해져 있다",""],
+    ["하자보수(AS) 기간과 범위가 적혀 있다","공정별로 기간이 다를 수 있으니 서면으로 받아 두세요."],
+    ["욕실 방수 후 물 채움 테스트를 하는지 확인했다",""]
+  ]]
+];
+const CHECK_DURING = [
+  ["숨기 전에 사진", [
+    ["철거 후 벽·바닥 상태를 사진으로 남겼다","누수 흔적, 금, 곰팡이가 보이면 이때 업체와 같이 확인하세요."],
+    ["배관 위치를 마감 전에 사진으로 남겼다","나중에 못을 박거나 누수가 생겼을 때 위치를 찾는 데 씁니다."],
+    ["전기 배선·콘센트 위치를 마감 전에 사진으로 남겼다",""],
+    ["욕실 방수 후 물 채움 테스트를 보거나 사진으로 받았다","보통 하루 이상 물을 채워 두고 아랫집 천장까지 확인합니다."]
+  ]],
+  ["자재·추가비", [
+    ["현장에 들어온 자재가 견적서의 브랜드·모델과 같은지 확인했다","박스 라벨이나 제품 스티커를 사진으로 남겨 두세요."],
+    ["추가 공사는 금액을 문자나 서면으로 먼저 합의했다","'하면서 보자'는 말로 진행하면 정산 때 다툼이 생기기 쉽습니다."],
+    ["중도금은 해당 공정이 끝난 걸 보고 냈다",""]
+  ]],
+  ["일정", [
+    ["공정표와 실제 진행을 주 1회 비교했다",""],
+    ["소음 공정 날짜를 이웃에게 미리 알렸다",""]
+  ]]
+];
+const CHECK_AFTER = [
+  ["물", [
+    ["모든 수전을 틀어 물이 잘 나오고 잘 빠지는지 확인했다",""],
+    ["욕실·발코니 바닥에 물을 뿌려 배수구 쪽으로 잘 흐르는지 확인했다","물이 고이면 바닥 기울기(구배) 문제일 수 있습니다."],
+    ["싱크대·세면대 아래 배관에서 물이 새지 않는지 확인했다",""]
+  ]],
+  ["마감", [
+    ["타일을 가볍게 두드려 속이 빈 소리(들뜸)가 나는 곳이 없는지 확인했다",""],
+    ["벽지 이음매가 벌어지거나 들뜬 곳이 없는지 확인했다",""],
+    ["바닥을 걸어 보며 들뜸, 삐걱 소리, 찍힘이 없는지 확인했다",""],
+    ["실리콘이 끊기거나 지저분한 곳이 없는지 확인했다",""]
+  ]],
+  ["작동", [
+    ["문, 창, 붙박이장, 서랍을 모두 열고 닫아 봤다",""],
+    ["모든 스위치·콘센트·조명이 작동하는지 확인했다",""],
+    ["샷시 잠금장치와 방충망이 잘 맞는지 확인했다",""]
+  ]],
+  ["잔금 전", [
+    ["하자 목록을 사진과 함께 업체에 서면(문자 포함)으로 보냈다",""],
+    ["하자 보수 일정과 하자보수 기간을 다시 확인했다",""],
+    ["보수가 끝난 걸 확인한 뒤 잔금을 치르기로 했다","잔금을 먼저 치르면 보수가 늦어지는 경우가 많습니다."]
+  ]]
+];
+const CHECK_SITE = [
+  ["공사 시작 전 준비", [
+    ["관리사무소에 공사 신고와 입주민 동의서 절차를 확인했다","단지마다 동의서 비율, 공사 가능 시간, 예치금이 다릅니다. 업체가 대신 해 주는지도 물어보세요."],
+    ["엘리베이터 크기와 보양(보호 덮개) 여부를 확인했다","큰 자재가 안 들어가면 계단 운반비가 붙을 수 있습니다."],
+    ["철거 전에 주방·욕실·분전함·보일러 분배기 사진을 찍어 두었다","철거하면 원래 상태를 증명할 방법이 없습니다. 현장에서 사진 촬영을 필수로 둡니다."]
+  ]],
+  ["물·배관", [
+    ["수도를 15분 이상 틀어 녹물이 나오는지 확인했다","녹물이 계속 나오면 배관 교체를 공사 범위에 넣을지 업체와 상의하세요."],
+    ["싱크대·세면대·욕조에 물을 가득 받았다가 한 번에 빼 보았다","천천히 빠지면 배수관이 좁거나 막힌 것입니다. 마감 전에 잡아야 합니다."],
+    ["발코니 배수구·우수관·수도 위치를 확인했다","발코니 공사 범위와 세탁기 자리를 정할 때 필요합니다."],
+    ["보일러 분배기 상태(누수, 녹)를 보고 사진을 남겼다","분배기 누수는 바닥을 덮은 뒤에 발견하면 다시 뜯어야 합니다."],
+    ["보일러 브랜드·연식·연통 상태를 확인했다","오래된 보일러면 공사 때 같이 바꾸는 편이 손이 덜 갑니다."],
+    ["수압이 약한 곳이 없는지 확인했다","수압이 약하면 수전이나 샤워기를 바꿔도 해결이 안 될 수 있습니다."]
+  ]],
+  ["욕실", [
+    ["타일을 전부 뜯는지, 위에 덧붙이는(덧방) 공사인지 확인했다","덧방은 싸고 빠르지만 바닥이 높아지고, 속에 문제가 있으면 그대로 덮입니다."],
+    ["변기·세면대에 깨진 곳, 벽·천장에 물 얼룩이 없는지 확인했다","물 얼룩은 윗집 누수나 방수 문제의 신호일 수 있습니다."],
+    ["샤워 공간 단차, 배수구 크기, 젠다이(선반 벽) 유무를 확인했다","디자인을 정하기 전에 지금 구조를 알아야 견적이 정확해집니다."],
+    ["욕조·파티션·비데·매립 수전을 쓸지 미리 정했다","공사 중에 바꾸면 배관 위치가 달라져 추가 비용이 생깁니다."]
+  ]],
+  ["바닥·벽·천장", [
+    ["기존 바닥재가 몇 겹인지 확인했다","마루나 장판이라도 이미 두 겹 덧방된 집이 있습니다. 철거비와 높이가 달라집니다."],
+    ["바닥 단차와 수평을 확인했다","단차가 크면 셀프레벨링(바닥 수평 작업)이 필요할 수 있습니다."],
+    ["천장 높이를 방마다 여러 곳에서 재 보았다","같은 집이라도 위치마다 다를 수 있습니다."],
+    ["다운라이트를 넣을 천장에 6cm 이상 공간이 있는지 확인했다","공간이 부족하면 천장을 낮추거나 조명 종류를 바꿔야 합니다."],
+    ["커튼 박스 자리에 합판 보강을 하는지 확인했다","보강이 없으면 전동 커튼이나 무거운 커튼을 달 수 없습니다."],
+    ["필름 붙일 곳에 들뜬 기포나 찍힌 자국이 있는지 보았다","밑작업(퍼티)이 필요한지에 따라 비용이 달라집니다."]
+  ]],
+  ["주방", [
+    ["주방 자동소화장치가 있는지 확인했다","철거할 때 건드리면 오작동하거나 다시 달아야 할 수 있습니다."],
+    ["후드 소음과 흡입을 확인했다",""],
+    ["인덕션을 쓸 거라면 전기 배선이 단독인지, 차단기 용량을 확인했다","인덕션은 전기를 많이 써서 단독 회로가 아니면 차단기가 자주 떨어집니다."],
+    ["정수기·식기세척기·아일랜드 식탁 위치를 미리 정했다","수도와 배수를 끌어와야 해서 나중에 바꾸기 어렵습니다."]
+  ]],
+  ["창호·문", [
+    ["샷시를 직접 열고 닫고 잠가 보았다","뻑뻑하거나 잠금이 헐거우면 교체 범위에 넣을지 판단하세요."],
+    ["샷시 실리콘, 틀 두께, 유리 상태를 확인했다","결로·외풍의 원인이 여기서 많이 나옵니다."],
+    ["중문을 둘 거라면 여는 방향과 치수를 확인했다","현관이 좁으면 여닫이 대신 슬라이딩이 맞을 수 있습니다."]
+  ]],
+  ["전기·에어컨·통신", [
+    ["분전함 사진을 찍고 용량을 확인했다","에어컨·인덕션을 늘릴 때 용량이 부족하면 증설이 필요합니다."],
+    ["에어컨 종류(시스템·스탠드·벽걸이)와 배관·배수(드레인) 위치를 확인했다","시스템 에어컨은 천장 공사 전에 정해야 합니다."],
+    ["에어컨 차단기가 따로 있는지 확인했다",""],
+    ["방마다 인터넷 선(랜선)이 들어가 있는지 확인했다","벽 안에 선이 없으면 공사 때 같이 넣는 것이 가장 쌉니다."],
+    ["비디오폰·도어락 연동 여부를 확인했다",""]
+  ]],
+  ["발코니", [
+    ["발코니 천장·벽 마감(탄성코트 등) 상태를 확인했다","곰팡이나 들뜸이 있으면 새로 칠하기 전에 원인부터 봐야 합니다."],
+    ["빨래 건조대가 전동인지 수동인지, 바꿀지 정했다",""]
+  ]]
+];
+const CHECK_STORE = [
+  ["가스·물", [
+    ["도시가스인지 LPG인지, 계량기가 있는지와 위치를 확인했다","음식점이면 가스 용량과 배관 공사비가 크게 달라집니다."],
+    ["수도 위치, 별도 계량기(사용량 점검기)가 있는지 확인했다","건물 공용 계량기면 수도요금 나누는 방식을 계약 전에 정해 두세요."],
+    ["배수관 위치와 굵기를 확인했다","주방이나 세면대를 원하는 곳에 둘 수 있는지가 여기서 정해집니다."],
+    ["물을 15분 이상 틀어 배관이 막히거나 녹물이 나오지 않는지 확인했다",""],
+    ["천장에 누수 흔적이 있는지 보고 사진을 찍어 두었다","입주 전 상태를 남겨 두지 않으면 나중에 누구 책임인지 다투게 됩니다."]
+  ]],
+  ["전기·냉난방·환기", [
+    ["분전함 위치와 전기 용량을 확인하고 사진을 찍었다","장비가 많은 업종은 용량이 부족해 증설(한전 신청)이 필요할 수 있습니다."],
+    ["가게에서 쓸 전기 장비 목록을 미리 적어 두었다","냉장고·오븐·에어컨 등을 합쳐야 필요한 전기 용량이 나옵니다."],
+    ["에어컨 실외기 둘 자리, 배관·배수(드레인) 위치를 확인했다","실외기 자리가 없으면 앵글(받침대) 제작이나 옥상 설치로 비용이 늘어납니다."],
+    ["환기·후드 배기 위치를 확인했다. 옥상까지 덕트를 올려야 하는지, 공용 후드를 쓰는지","음식점은 덕트 공사비가 크고, 건물 규정에 막히기도 합니다."],
+    ["온수기를 따로 달아야 하는지 확인했다",""]
+  ]],
+  ["소방·안전", [
+    ["스프링클러 개수와 소화전 위치를 확인했다","칸막이를 세우면 스프링클러를 옮기거나 늘려야 할 수 있습니다(소방법)."],
+    ["비상문이 있는지 확인했다",""],
+    ["주방 자동소화장치가 있는지 확인했다","철거할 때 건드리면 오작동합니다. 업체에 보양(덮개)을 요청하세요."],
+    ["업종과 면적에 따라 소방·전기 설계(면허 업체)가 필요한지 업체에 물어보았다","필요하면 도면 비용과 기간이 따로 듭니다. 계약 전에 알아야 일정이 맞습니다."]
+  ]],
+  ["공간·마감", [
+    ["층고와 천장 마감재를 확인했다","천장을 뜯을지 노출로 둘지에 따라 공사비가 크게 달라집니다."],
+    ["점검구(천장 안을 보는 구멍) 위치를 확인했다","천장을 새로 만들어도 점검구는 막으면 안 되는 곳이 있습니다."],
+    ["기존 바닥재와 바닥 단차를 확인했다",""],
+    ["창문 틀 두께와 유리 상태를 확인했다",""],
+    ["화장실 위치(내부·공용), 열쇠나 도어락 비밀번호를 확인했다",""]
+  ]],
+  ["간판·외부·동선", [
+    ["메인 간판·보조 간판·돌출 간판을 어디에 달 수 있는지 건물 측에 확인했다","건물마다 간판 위치와 크기 규정이 있습니다."],
+    ["간판 허가에 필요한 서류(도안, 설치 사진, 옥외광고업 등록증 등)를 업체가 준비하는지 확인했다",""],
+    ["테라스나 가게 앞에 광고물(입간판 등)을 둘 수 있는지 확인했다",""],
+    ["어닝(차양) 설치가 가능한지 확인했다",""],
+    ["외부 우수관(빗물관) 상태를 보았다","비 올 때 가게 앞이나 안으로 물이 넘치는지와 관련됩니다."]
+  ]],
+  ["건물·관리", [
+    ["관리실 위치와 전화번호, 공사 가능 시간과 규정을 확인했다",""],
+    ["주차가 되는지, 안 되면 근처 공영주차장과 요금을 확인했다","손님 주차는 매출과 바로 연결됩니다. 비용은 꼭 확인하세요."],
+    ["지하나 2층 이상이면 엘리베이터 유무, 계단 높이와 폭을 확인했다","자재·장비 반입비와 손님 동선에 영향이 있습니다."],
+    ["아래층·위층 매장의 업종과 영업시간을 확인했다","소음·냄새 민원과 공사 가능 시간에 영향이 있습니다."],
+    ["EPS실(통신·전기 배선실) 위치와 CCTV·인터넷 공사 가능 통신사를 확인했다",""],
+    ["철거 때 사람이 많이 다니는 길로 폐기물이 나가야 하는지 확인했다","통행이 많으면 야간 작업이 필요해 비용이 늘 수 있습니다."]
+  ]],
+  ["임대인과 정할 것", [
+    ["임대인과 임차인이 각각 어떤 공사를 맡는지(업무 분장) 문서로 받았다","냉난방·소방·전기 증설을 누가 하는지 정하지 않으면 다툼이 생깁니다."],
+    ["임대인이 요구하는 도면·서류 목록을 받았다","쇼핑몰·대형 건물은 평면도, 천장도, 소방 도면 등을 내야 공사 허가가 납니다."],
+    ["계약 끝날 때 원상복구 범위를 확인했다","철거 비용을 다시 내야 할 수 있습니다."]
+  ]]
+];
+const STAGES = [["site","집 상태 점검",CHECK_SITE],["before","계약 전",CHECK],["during","공사 중",CHECK_DURING],["after","입주 전 하자 점검",CHECK_AFTER],["store","상가(가게) 계약 전",CHECK_STORE]];
+const CMP_ROWS = SCOPE.map(s=>s[1]).concat(["발코니 확장","시스템 에어컨","부가세"]);
+
+/* ===== 공통 ===== */
+const $=id=>document.getElementById(id);
+const won=m=>{ // 만원 → 표기
+  m=Math.round(m);
+  if(m>=10000){const e=Math.floor(m/10000),r=m%10000;return e+"억"+(r?" "+r.toLocaleString()+"만":"")+" 원";}
+  return m.toLocaleString()+"만 원";
+};
+const rnd=(m)=>Math.round(m/10)*10;
+const rng=(l,h)=>rnd(h)<10000?rnd(l).toLocaleString()+"~"+rnd(h).toLocaleString()+"만":won(rnd(l))+"~"+won(rnd(h));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// 보통 범위(띠) 안에서 내 금액(점)이 어디 있는지 보여 주는 막대
+const gauge=(v,L,H)=>{const a=Math.min(v,L*0.6),b=Math.max(v,H*1.4),x=n=>((n-a)/(b-a)*100).toFixed(1);
+  const pos=v<L*0.8?"low":v>H*1.2?"high":"mid";
+  return `<div class="gauge" role="img" aria-label="보통 범위 ${rnd(L)}~${rnd(H)}만 원 중 입력 금액 ${Math.round(v)}만 원 위치">
+  <div class="g-track"><span class="g-band" style="left:${x(L)}%;width:${(x(H)-x(L)).toFixed(1)}%"></span><span class="g-dot ${pos}" style="left:${x(v)}%"></span></div>
+  <div class="g-lab"><span>낮음</span><span>보통 범위</span><span>높음</span></div></div>`;};
+
+/* ===== 1. 비용 ===== */
+if($("costOut")){
+$("scope").innerHTML=SCOPE.map(s=>`<label title="${s[3]}"><input type="checkbox" value="${s[0]}" checked> ${s[1]}</label>`).join("");
+$("extras").innerHTML=EXTRAS.map(s=>`<label title="${s[3]}"><input type="checkbox" value="${s[0]}"> ${s[1]}</label>`).join("");
+const PRESETS=[
+  ["전체 리모델링",SCOPE.map(s=>s[0])],
+  ["샷시는 그대로",SCOPE.map(s=>s[0]).filter(k=>k!=="window")],
+  ["도배·바닥·필름만",["paper","floor","film","etc"]],
+  ["욕실·주방만",["demo","plumb","bath","kitchen","etc"]],
+  ["입주 전 가볍게(도배·조명)",["paper","elec","etc"]]
+];
+$("presets").innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip" data-p="${i}">${p[0]}</button>`).join("");
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const on=PRESETS[+b.dataset.p][1];
+  document.querySelectorAll("#scope input").forEach(i=>i.checked=on.includes(i.value));cost();});
+function cost(){
+  const py=Math.max(0,+$("py").value||0),g=+$("grade").value,a=+$("age").value,baths=Math.max(0,+$("baths").value||0);
+  const [lo,hi]=PER_PY[g],m=AGE_MULT[a];
+  const on=[...document.querySelectorAll("#scope input:checked")].map(i=>i.value);
+  let rows=[],L=0,H=0;
+  SCOPE.forEach(([k,name,pct])=>{
+    if(!on.includes(k))return;
+    let f=pct/100*(k==="bath"?baths/2:1)*((k==="plumb"||k==="elec")?m*m:m);
+    const l=py*lo*f,h=py*hi*f;L+=l;H+=h;rows.push([name,l,h]);
+  });
+  document.querySelectorAll("#extras input:checked").forEach(i=>{
+    const e=EXTRAS.find(x=>x[0]===i.value);L+=e[2][0];H+=e[2][1];rows.push([e[1],e[2][0],e[2][1]]);
+  });
+  const max=Math.max(1,...rows.map(r=>r[2]));
+  $("costOut").innerHTML=rows.length?`
+    <div class="muted" style="font-size:14px">예상 범위 (부가세 별도)</div>
+    <div class="big">${won(rnd(L))} ~ ${won(rnd(H))}</div>
+    <div class="muted" style="font-size:14px;margin-bottom:10px">평당 약 ${py?Math.round(L/py):0}~${py?Math.round(H/py):0}만 원</div>
+    <div class="tbl"><table><tr><th>공정</th><th>예상 범위</th><th style="width:28%"></th></tr>
+    ${rows.map(r=>`<tr><td>${r[0]}</td><td style="white-space:nowrap">${rng(r[1],r[2])}</td><td><div class="bar"><span class="b" style="width:${Math.max(3,r[2]/max*100)}%"></span></div></td></tr>`).join("")}
+    </table></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">기준: ${PRICE_DATE} 공개 자료 기준 참고 범위. 공정별 금액은 전체 비용을 일반적인 비중으로 나눈 값입니다.</p>
+    <div class="row"><button class="btn" id="costShare" type="button">결과 링크 복사</button><button class="btn ghost" type="button" onclick="window.print()">인쇄·PDF 저장</button></div>`
+    :`<div class="muted">공사 범위를 하나 이상 고르세요.</div>`;
+  const cur=[...document.querySelectorAll("#scope input:checked")].map(i=>i.value).sort().join();
+  document.querySelectorAll("#presets [data-p]").forEach(b=>b.classList.toggle("on",PRESETS[+b.dataset.p][1].slice().sort().join()===cur));
+  $("partNote").style.display=on.length<SCOPE.length-1?"block":"none";
+}
+(function(){const q=new URLSearchParams(location.search);if(!q.has("py"))return;
+  [["py","py"],["g","grade"],["a","age"],["b","baths"]].forEach(([k,id])=>{if(q.has(k))$(id).value=q.get(k);});
+  if(q.has("s")){const on=q.get("s").split(".");document.querySelectorAll("#scope input").forEach(i=>i.checked=on.includes(i.value));}
+  if(q.has("x")){const on=q.get("x").split(".");document.querySelectorAll("#extras input").forEach(i=>i.checked=on.includes(i.value));}})();
+function shareUrl(){const q=new URLSearchParams({py:$("py").value,g:$("grade").value,a:$("age").value,b:$("baths").value,
+  s:[...document.querySelectorAll("#scope input:checked")].map(i=>i.value).join("."),x:[...document.querySelectorAll("#extras input:checked")].map(i=>i.value).join(".")});
+  return location.origin+location.pathname+"?"+q;}
+document.addEventListener("click",e=>{if(e.target.id!=="costShare")return;const u=shareUrl(),b=e.target;
+  const ok=()=>{b.textContent="링크 복사됨";setTimeout(()=>b.textContent="결과 링크 복사",1500)};
+  if(navigator.share&&/Mobi/.test(navigator.userAgent))navigator.share({title:"인테리어 예상 비용",url:u}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt("링크를 복사하세요",u));else prompt("링크를 복사하세요",u);});
+$("costOut").closest(".card").querySelectorAll("input,select").forEach(i=>["input","change"].forEach(ev=>i.addEventListener(ev,cost)));
+cost();
+
+}
+/* ===== 2. 수량 ===== */
+if($("wallOut")){
+function wall(){
+  const W=+$("wW").value,D=+$("wD").value,H=+$("wH").value,n=+$("wOpen").value||0;
+  const [rw,rl]=$("wRoll").value.split(",").map(Number);
+  if(!(W>0&&D>0&&H>0)){$("wallOut").innerHTML="값을 넣어 주세요.";return;}
+  const per=2*(W+D);
+  const strips=Math.ceil(per/rw);                 // 벽 둘레를 덮는 폭 수
+  const perRoll=Math.max(1,Math.floor(rl/(H+0.1))); // 한 롤에서 나오는 폭 수(위아래 여유 10cm)
+  const openSave=Math.floor(n*0.4);               // 문·창 하나당 약 0.4폭 절약(보수적으로)
+  let wallRolls=Math.ceil(Math.max(1,strips-openSave)/perRoll);
+  let ceilRolls=0;
+  if($("wCeil").value==="1"){const cs=Math.ceil(Math.min(W,D)/rw),cp=Math.max(1,Math.floor(rl/(Math.max(W,D)+0.1)));ceilRolls=Math.ceil(cs/cp);}
+  const total=Math.ceil((wallRolls+ceilRolls)*1.1);
+  $("wallOut").innerHTML=`<div class="big">${total}롤</div>
+  <div class="muted" style="font-size:14px">벽 ${wallRolls}롤 + 천장 ${ceilRolls}롤, 여유분 10% 포함 · 벽 둘레 ${per.toFixed(1)}m, 바닥 ${(W*D).toFixed(1)}㎡(${(W*D/3.3058).toFixed(1)}평)</div>`;
+}
+function floor(){
+  let A=+$("fA").value;if($("fU").value==="py")A*=3.3058;
+  const box=+$("fBox").value,loss=+$("fLoss").value;
+  if(!(A>0&&box>0)){$("floorOut").innerHTML="값을 넣어 주세요.";return;}
+  const need=A*(1+loss);
+  $("floorOut").innerHTML=`<div class="big">${Math.ceil(need/box)}박스</div>
+  <div class="muted" style="font-size:14px">시공 면적 ${A.toFixed(1)}㎡ → 여유분 포함 ${need.toFixed(1)}㎡</div>`;
+}
+function tile(){
+  const A=+$("tA").value,w=+$("tW").value/1000,h=+$("tH").value/1000,b=+$("tBox").value,loss=+$("tLoss").value;
+  if(!(A>0&&w>0&&h>0)){$("tileOut").innerHTML="값을 넣어 주세요.";return;}
+  const pcs=Math.ceil(A/(w*h)*(1+loss));
+  $("tileOut").innerHTML=`<div class="big">${pcs}장${b>0?` · ${Math.ceil(pcs/b)}박스`:""}</div>
+  <div class="muted" style="font-size:14px">타일 1장 ${(w*h).toFixed(3)}㎡ · 여유분 ${Math.round(loss*100)}% 포함 · 같은 로트(생산번호)로 한 번에 사세요</div>`;
+}
+function paint(){
+  const A=+$("pA").value,c=+$("pC").value,r=+$("pR").value;
+  if(!(A>0&&r>0)){$("paintOut").innerHTML="값을 넣어 주세요.";return;}
+  const L=A*c/r*1.1;
+  const c18=Math.floor(L/18),rest=L-c18*18,c4=Math.ceil(rest/4);
+  const combo=(rest>12?`18L ${c18+1}통`:`${c18?`18L ${c18}통 + `:""}${c4?`4L ${c4}통`:""}`)||"4L 1통";
+  $("paintOut").innerHTML=`<div class="big">약 ${L.toFixed(1)}L</div>
+  <div class="muted" style="font-size:14px">추천 구매: ${combo} · 여유분 10% 포함</div>`;
+}
+["wW","wD","wH","wOpen","wRoll","wCeil"].forEach(i=>$(i).addEventListener("input",wall));
+["fA","fU","fBox","fLoss"].forEach(i=>$(i).addEventListener("input",floor));
+["tA","tW","tH","tBox","tLoss"].forEach(i=>$(i).addEventListener("input",tile));
+["pA","pC","pR"].forEach(i=>$(i).addEventListener("input",paint));
+wall();floor();tile();paint();
+
+}
+/* ===== 3. 체크리스트 ===== */
+if($("chkList")){
+let chk=store.get("ic_chk",{});
+let stage=store.get("ic_stage","before");
+{const st=new URLSearchParams(location.search).get("st");if(st&&STAGES.some(x=>x[0]===st))stage=st;}
+function renderChk(){
+  const [sk,sl,list]=STAGES.find(x=>x[0]===stage)||STAGES[0];
+  let n=0,t=0,html=`<div class="seg" style="margin:4px 0 6px">`+STAGES.map(([k,l,L])=>{const tot=L.reduce((a,g)=>a+g[1].length,0),dn=L.reduce((a,g,gi)=>a+g[1].filter((_,ii)=>chk[(k==="before"?"":k+"_")+gi+"_"+ii]).length,0);
+    return `<label style="${k===stage?"border-color:var(--accent);background:var(--soft)":""}"><input type="radio" name="stg" value="${k}" ${k===stage?"checked":""}> ${l} <span class="muted" style="font-size:13px">${dn}/${tot}</span></label>`}).join("")+`</div>`;
+  list.forEach(([grp,items],gi)=>{
+    html+=`<h3>${grp}</h3><ul class="chk">`;
+    items.forEach(([q,tip],ii)=>{const id=(sk==="before"?"":sk+"_")+gi+"_"+ii;t++;if(chk[id])n++;
+      html+=`<li><input type="checkbox" id="c${id}" data-id="${id}" ${chk[id]?"checked":""}><label for="c${id}" style="margin:0;color:var(--ink);font-size:16px"><b>${q}</b>${tip?`<small>${tip}</small>`:""}</label></li>`;});
+    html+="</ul>";
+  });
+  $("chkList").innerHTML=html;
+  $("chkBar").style.width=(n/t*100)+"%";
+  $("chkTxt").textContent=`${sl}: ${t}개 중 ${n}개 확인`+(n===t?" · 모두 확인했습니다":(t-n<=3?` · ${t-n}개 남음`:""));
+  document.querySelectorAll("#chkList input[type=checkbox]").forEach(i=>i.onchange=()=>{chk[i.dataset.id]=i.checked;store.set("ic_chk",chk);renderChk();});
+  document.querySelectorAll("#chkList input[name=stg]").forEach(i=>i.onchange=()=>{stage=i.value;store.set("ic_stage",stage);renderChk();});
+}
+$("chkReset").onclick=()=>{chk={};store.set("ic_chk",chk);renderChk();};
+renderChk();
+
+/* 하자 보수 요청 문자 */
+let df=store.get("ic_defect",{home:"",due:"",rows:[["","",""]]});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dfMsg(){
+  const rows=df.rows.filter(r=>r[0].trim()||r[1].trim());
+  if(!rows.length)return "";
+  let due="";if(df.due){const d=new Date(df.due+"T00:00");due=`${d.getMonth()+1}월 ${d.getDate()}일`;}
+  return `안녕하세요, ${df.home.trim()||"○○아파트 ○동 ○호"}입니다. 입주 전 점검을 해 보니 아래 부분 보수가 필요해 사진과 함께 보내드립니다.\n\n`+
+    rows.map((r,i)=>`${i+1}. ${[r[0].trim(),r[1].trim()].filter(Boolean).join(" ")}${r[2].trim()?` (사진 ${r[2].trim()})`:""}`).join("\n")+
+    `\n\n${due?due+"까지":"가능한 날짜에"} 보수 일정을 알려 주시면 맞춰 두겠습니다. 보수 확인 후 잔금 일정 다시 말씀드리겠습니다. 감사합니다.`;
+}
+function dfDraw(){
+  $("dfRows").innerHTML=df.rows.map((r,i)=>`<div class="dfrow"><span class="muted">${i+1}</span><input type="text" aria-label="${i+1}번 하자 위치" data-i="${i}" data-j="0" placeholder="위치 (거실 남쪽 벽)" value="${esc(r[0])}"><input type="text" aria-label="${i+1}번 하자 내용" data-i="${i}" data-j="1" placeholder="내용 (도배 이음매 벌어짐)" value="${esc(r[1])}"><input type="text" aria-label="${i+1}번 사진 번호" data-i="${i}" data-j="2" placeholder="사진 번호" value="${esc(r[2])}" class="ph"><button type="button" class="x" data-del="${i}" aria-label="${i+1}번 줄 지우기">×</button></div>`).join("");
+  $("dfOut").value=dfMsg();
+}
+function dfSave(){store.set("ic_defect",df);$("dfOut").value=dfMsg();}
+$("dfHome").value=df.home;$("dfDue").value=df.due;
+$("dfHome").addEventListener("input",()=>{df.home=$("dfHome").value;dfSave();});
+$("dfDue").addEventListener("input",()=>{df.due=$("dfDue").value;dfSave();});
+$("dfRows").addEventListener("input",e=>{const t=e.target;if(t.dataset.i===undefined)return;df.rows[+t.dataset.i][+t.dataset.j]=t.value;dfSave();});
+$("dfRows").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;df.rows.splice(+b.dataset.del,1);if(!df.rows.length)df.rows=[["","",""]];dfSave();dfDraw();});
+$("dfAdd").onclick=()=>{df.rows.push(["","",""]);dfSave();dfDraw();const ins=$("dfRows").querySelectorAll("input");ins[ins.length-3].focus();};
+$("dfClear").onclick=()=>{df={home:df.home,due:"",rows:[["","",""]]};$("dfDue").value="";dfSave();dfDraw();};
+$("dfCopy").onclick=()=>{const t=$("dfOut").value,b=$("dfCopy");if(!t){b.textContent="하자를 먼저 적어 주세요";setTimeout(()=>b.textContent="문자 복사",1500);return;}
+  const ok=()=>{b.textContent="복사됨";setTimeout(()=>b.textContent="문자 복사",1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{$("dfOut").select();});else $("dfOut").select();};
+dfDraw();
+
+}
+/* ===== 4. 비교표 ===== */
+if($("cmpTbl")){
+let cmp=store.get("ic_cmp",{names:["A업체","B업체","C업체"],v:{}});
+["nA","nB","nC"].forEach((id,i)=>{$(id).value=cmp.names[i];$(id).oninput=()=>{cmp.names[i]=$(id).value;store.set("ic_cmp",cmp);drawCmp();};});
+function drawCmp(){
+  const N=cmp.names;
+  let h=`<tr><th>공정 (만원)</th>${N.map(n=>`<th>${n||"-"}</th>`).join("")}</tr>`;
+  CMP_ROWS.forEach((r,ri)=>{
+    h+=`<tr><td class="nm">${r}<div id="f${ri}"></div></td>${[0,1,2].map(c=>`<td><input type="number" inputmode="numeric" aria-label="${r} ${cmp.names[c]} 금액(만원)" data-r="${ri}" data-c="${c}" value="${cmp.v[ri+"_"+c]??""}"></td>`).join("")}</tr>`;
+  });
+  h+=`<tr><td><b>합계</b></td>${[0,1,2].map(c=>`<td><b id="tot${c}"></b></td>`).join("")}</tr>`;
+  $("cmpTbl").innerHTML=h;
+  document.querySelectorAll("#cmpTbl input").forEach(i=>i.oninput=()=>{const k=i.dataset.r+"_"+i.dataset.c;if(i.value==="")delete cmp.v[k];else cmp.v[k]=+i.value;store.set("ic_cmp",cmp);flags();});
+  flags();
+}
+function flags(){
+  const used=[0,1,2].filter(c=>CMP_ROWS.some((_,r)=>cmp.v[r+"_"+c]!=null));
+  const tot=[0,0,0];let notes=[];
+  CMP_ROWS.forEach((name,r)=>{
+    const vals=[0,1,2].map(c=>cmp.v[r+"_"+c]);
+    vals.forEach((v,c)=>{if(v!=null)tot[c]+=v;});
+    let f="";
+    const filled=used.filter(c=>vals[c]!=null&&vals[c]>0);
+    if(used.length>=2&&filled.length>0&&filled.length<used.length&&name!=="부가세"){
+      const miss=used.filter(c=>!filled.includes(c)).map(c=>cmp.names[c]);
+      f=`<span class="flag bad">${miss.join("·")} 없음</span>`;
+      notes.push(`<b>${name}</b>: ${miss.join("·")} 견적에 없습니다. 빠진 건지, 다른 항목에 포함된 건지 물어보세요.`);
+    }else if(filled.length>=2){
+      const vs=filled.map(c=>vals[c]),mn=Math.min(...vs),mx=Math.max(...vs);
+      if(mn>0&&mx/mn>=1.5){f=`<span class="flag warn">${(mx/mn).toFixed(1)}배 차이</span>`;
+        notes.push(`<b>${name}</b>: 최대 ${(mx/mn).toFixed(1)}배 차이. 자재 등급·수량·포함 범위가 같은지 확인하세요.`);}
+    }
+    const cell=$("f"+r);if(cell)cell.innerHTML=f;
+  });
+  [0,1,2].forEach(c=>{const e=$("tot"+c);if(e)e.textContent=used.includes(c)?tot[c].toLocaleString():"";});
+  if(used.length<2){$("cmpOut").innerHTML=`<span class="muted">업체 두 곳 이상의 금액을 넣으면 비교 결과가 나옵니다.</span>`;return;}
+  const ts=used.map(c=>tot[c]),lo=Math.min(...ts),hi=Math.max(...ts);
+  $("cmpOut").innerHTML=`<div>총액 차이 <b>${won(hi-lo)}</b>${lo>0?` (${Math.round((hi/lo-1)*100)}%)`:""}</div>
+  ${notes.length?`<ul style="margin:8px 0 0;padding-left:18px">${notes.map(n=>`<li>${n}</li>`).join("")}</ul>`:`<div class="muted" style="margin-top:6px">눈에 띄게 빠지거나 차이 나는 공정은 없습니다. 자재 모델명이 같은지도 확인해 보세요.</div>`}
+  <p class="muted" style="font-size:13px;margin:10px 0 0">가장 싼 견적이 항목을 빼서 싼 것인지, 같은 범위에서 싼 것인지가 핵심입니다.</p>`;
+}
+$("cmpReset").onclick=()=>{cmp={names:["A업체","B업체","C업체"],v:{}};store.set("ic_cmp",cmp);["nA","nB","nC"].forEach((id,i)=>$(id).value=cmp.names[i]);drawCmp();};
+drawCmp();
+}
+/* ===== 5. 견적서 셀프 진단 ===== */
+if($("dxTbl")){
+  let dx=Object.assign({py:32,g:1,a:1,b:2,v:{},vat:"ex",total:""},store.get("ic_dx",{}));
+  const f={py:"dxPy",g:"dxGrade",a:"dxAge",b:"dxBaths",vat:"dxVat",total:"dxTotal"};
+  Object.entries(f).forEach(([k,id])=>{$(id).value=dx[k];$(id).addEventListener("input",()=>{dx[k]=(k==="vat"||k==="total")?$(id).value:+$(id).value;store.set("ic_dx",dx);diag();});});
+  const KW=[["door",["중문"]],["bath",["욕실","화장실","욕조","양변기","변기","세면대","도기","샤워"]],["kitchen",["주방","싱크","상판","후드","키친"]],
+    ["window",["샷시","샤시","새시","창호","창문","이중창"]],["demo",["철거","폐기물","해체"]],["plumb",["설비","배관","방수","수도","난방","분배기"]],
+    ["elec",["전기","조명","콘센트","스위치","배선","등기구"]],["paper",["도배","벽지"]],["floor",["바닥","마루","장판","데코타일","강마루"]],
+    ["film",["필름","도장","페인트","인테리어필름"]],["closet",["붙박이","수납","신발장","드레스룸","장롱"]],["wood",["목공","몰딩","천장","가벽","문틀","걸레받이","도어","문짝"]],
+    ["tile",["타일","현관","발코니"]],["etc",["보양","청소","관리","감리","경비","기타","운반","인건비"]]];
+  function amount(line){
+    const re=/(\d[\d,]*(?:\.\d+)?)\s*(억|천만|백만|만\s*원|만|천\s*원|원)?/g;let m,last=null;
+    while((m=re.exec(line)))last=m;if(!last)return null;
+    let n=parseFloat(last[1].replace(/,/g,""));const u=(last[2]||"").replace(/\s/g,"");
+    if(u==="억")n*=10000;else if(u==="천만")n*=1000;else if(u==="백만")n*=100;else if(u==="만"||u==="만원");else if(u==="천원")n=n/10;else if(u==="원"||n>=100000)n=n/10000;
+    return n>0?Math.round(n):null;}
+  $("dxParse").onclick=()=>{const add={},miss=[];let cnt=0;
+    $("dxPaste").value.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+      const a=amount(l);if(a==null)return;const hit=KW.find(([k,ws])=>ws.some(w=>l.includes(w)));
+      if(!hit){miss.push(l);return;}add[hit[0]]=(add[hit[0]]||0)+a;cnt++;});
+    Object.entries(add).forEach(([k,a])=>dx.v[k]=a);store.set("ic_dx",dx);
+    document.querySelectorAll("#dxTbl input").forEach(i=>i.value=dx.v[i.dataset.k]??"");
+    $("dxParsed").innerHTML=`${cnt}줄을 공정에 나눠 넣었습니다.`+(miss.length?` 공정을 못 찾은 줄 ${miss.length}개는 직접 넣어 주세요: <b>${miss.map(x=>x.replace(/</g,"&lt;")).join(" / ")}</b>`:"");diag();};
+  $("dxClear").onclick=()=>{dx.v={};store.set("ic_dx",dx);document.querySelectorAll("#dxTbl input").forEach(i=>i.value="");$("dxParsed").textContent="";diag();};
+  $("dxTbl").innerHTML=`<tr><th>공정</th><th>견적 금액(만원)</th></tr>`+SCOPE.map(([k,n])=>`<tr><td class="nm">${n}<div id="dxf_${k}"></div></td><td><input type="number" inputmode="numeric" aria-label="${n} 견적 금액(만원)" data-k="${k}" value="${dx.v[k]??""}"></td></tr>`).join("");
+  document.querySelectorAll("#dxTbl input").forEach(i=>i.addEventListener("input",()=>{if(i.value==="")delete dx.v[i.dataset.k];else dx.v[i.dataset.k]=+i.value;store.set("ic_dx",dx);diag();}));
+  function diag(){
+    const [lo,hi]=PER_PY[dx.g]||PER_PY[1],m=AGE_MULT[dx.a]||1,py=dx.py||0,vf=dx.vat==="in"?1/1.1:1;
+    let tot=0,L=0,H=0,notes=[],cnt=0,miss=[];
+    SCOPE.forEach(([k,name,pct])=>{
+      const fct=pct/100*(k==="bath"?(dx.b||0)/2:1)*((k==="plumb"||k==="elec")?m*m:m);
+      const el=py*lo*fct,eh=py*hi*fct,raw=dx.v[k],v=raw==null?raw:Math.round(raw*vf),cell=$("dxf_"+k);
+      if(v==null||v===0){cell.innerHTML=`<span class="flag warn">견적에 없음</span>`;miss.push(name);return;}
+      cnt++;tot+=v;L+=el;H+=eh;
+      if(v<el*0.6){cell.innerHTML=`<span class="flag bad">낮음</span>`;notes.push([0,`<b>${name}</b> ${v.toLocaleString()}만 원은 보통 범위(${rng(el,eh)})보다 많이 낮습니다. 범위가 빠졌거나 자재 등급이 낮은지 확인하세요.`]);}
+      else if(v>eh*1.4){cell.innerHTML=`<span class="flag bad">높음</span>`;notes.push([0,`<b>${name}</b> ${v.toLocaleString()}만 원은 보통 범위(${rng(el,eh)})보다 많이 높습니다. 고급 자재나 추가 공사가 들어갔는지 내역을 받아 보세요.`]);}
+      else cell.innerHTML=`<span class="flag ok">범위 안</span>`;
+    });
+    let extra="";const sum=Object.values(dx.v).reduce((a,b)=>a+(+b||0),0),T=+dx.total;
+    if(T>0&&sum>0){const d=T-sum,dv=sum*0.1;
+      if(Math.abs(d)<=Math.max(1,T*0.01))extra+=`<li>검산: 항목 합계 ${won(sum)}가 총액과 맞습니다.</li>`;
+      else if(dx.vat!=="in"&&Math.abs(d-dv)<=Math.max(2,T*0.01))extra+=`<li>검산: 총액이 항목 합계보다 약 10% 많습니다. <b>총액에만 부가세가 붙은 것</b>으로 보입니다. 계약 금액이 부가세 포함인지 확인하세요.</li>`;
+      else extra+=`<li><b>검산: 항목 합계 ${won(sum)}와 총액 ${won(T)}가 ${won(Math.abs(d))} 다릅니다.</b> ${d>0?"표에 옮기지 않은 항목이 있거나, 견적서에 내역 없이 붙은 금액이 있는지":"할인이 들어갔는지, 항목이 중복됐는지"} 확인하세요.</li>`;}
+    if(dx.vat==="unk")extra+=`<li>부가세 포함 여부를 모르면 업체에 꼭 물어보세요. 금액의 10%가 달라집니다.</li>`;
+    if(dx.vat==="in")extra+=`<li>부가세 포함 금액이라 비교할 때 10%를 빼고 계산했습니다.</li>`;
+    if(!cnt){$("dxOut").innerHTML=`<span class="muted">견적서의 공정별 금액을 하나 이상 넣으면 진단이 나옵니다.</span>`;return;}
+    let verdict=tot<L*0.8?"입력한 공정 기준으로 <b>낮은 편</b>입니다. 싼 이유가 '빠진 항목'인지 먼저 확인하세요.":tot>H*1.2?"입력한 공정 기준으로 <b>높은 편</b>입니다. 자재 등급과 추가 공사 내역을 확인하세요.":"입력한 공정 기준으로 <b>보통 범위</b>에 있습니다.";
+    if(miss.length)notes.push([1,`견적에 없는 공정: <b>${miss.join(", ")}</b>. 이번 공사 범위가 아니면 괜찮고, 하는 공사라면 다른 항목에 포함됐는지 업체에 물어보세요.`]);
+    $("dxOut").innerHTML=`<div class="muted" style="font-size:14px">입력한 공정 합계</div><div class="big">${won(tot)}</div>
+    <div class="muted" style="font-size:14px;margin-bottom:8px">같은 공정의 보통 범위: ${won(rnd(L))} ~ ${won(rnd(H))}</div>${gauge(tot,L,H)}<div>${verdict}</div>${extra?`<ul style="margin:10px 0 0;padding-left:18px">${extra}</ul>`:""}
+    ${notes.length?`<ul style="margin:10px 0 0;padding-left:18px">${notes.map(n=>`<li style="margin-bottom:6px">${n[1]}</li>`).join("")}</ul>`:""}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">금액만으로는 좋은 견적인지 알 수 없습니다. <a href="/check/">계약 전 체크리스트</a>로 내용도 함께 확인하세요.</p>`;
+  }
+  diag();
+}
+document.querySelectorAll(".prdate").forEach(e=>{const d=new Date();e.textContent=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")});
+/* ===== 용어 사전 검색 ===== */
+if($("gq")){const items=[...document.querySelectorAll("#gl .gi")];
+  $("gq").addEventListener("input",()=>{const q=$("gq").value.trim().replace(/\s/g,"");let n=0;
+    items.forEach(el=>{const on=!q||(el.dataset.k+el.textContent).replace(/\s/g,"").includes(q);el.hidden=!on;if(on)n++;});
+    $("gnone").hidden=n>0;});}
