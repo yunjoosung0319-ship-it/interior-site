@@ -20,6 +20,14 @@
 <h1 style="font-size:22px;margin:0 0 4px">배치 도면 그리기</h1>
 <p class="hint" style="margin:0 0 12px">방 크기를 정하고 가구나 집기를 사각형·원으로 놓아 보는 간단한 배치도입니다. 집(주거)과 가게(상가) 모두 쓸 수 있어요. 정확한 설계 도면이 아니라 "이렇게 놓으면 들어갈까"를 미리 보는 용도이며, 단위는 cm입니다.</p>
 <div class="card">
+  <h2 style="margin:0 0 4px">기본 도면으로 시작하기</h2>
+  <p class="hint" style="margin:0 0 8px">흔한 집 모양을 대략 잡아 둔 예시예요. 실제 집과 치수가 다르니 불러온 뒤 방(점선 구역)을 눌러 모서리를 끌거나 아래에서 숫자로 고치세요.</p>
+  <div class="presets" id="plTpl">
+    <button type="button" class="chip" data-t="room">방 하나</button><button type="button" class="chip" data-t="one">원룸</button><button type="button" class="chip" data-t="two">투룸</button><button type="button" class="chip" data-t="villa">빌라 (방 3)</button><button type="button" class="chip" data-t="a59">아파트 59㎡</button><button type="button" class="chip" data-t="a84">아파트 84㎡</button>
+  </div>
+  <p class="hint" id="plTplMsg" style="margin:6px 0 0" aria-live="polite"></p>
+</div>
+<div class="card">
   <div class="grid">
     <div><label for="plRW">방 가로 (cm)</label><input id="plRW" type="number" inputmode="numeric" min="50" step="10"></div>
     <div><label for="plRD">방 세로 (cm)</label><input id="plRD" type="number" inputmode="numeric" min="50" step="10"></div>
@@ -40,7 +48,7 @@
 </div>
 <div class="card plcard">
   <div id="plWrap" class="plwrap"><canvas id="plCv" tabindex="0" aria-label="배치 도면. 도형을 눌러 선택하고 끌어서 옮길 수 있습니다. 선택 후 화살표 키로 5cm씩 움직입니다."></canvas></div>
-  <p class="hint" style="margin:8px 0 0">도형을 눌러 선택하고 끌어서 옮기세요. 5cm 단위로 맞춰지고, 선택하면 왼쪽·위쪽 벽까지 거리가 보여요.</p>
+  <p class="hint" style="margin:8px 0 0">도형을 눌러 선택하고 끌어서 옮기세요. 5cm 단위로 맞춰지고, 선택하면 왼쪽·위쪽 벽까지 거리가 보이고, 오른쪽 아래 모서리의 네모를 끌면 크기가 바뀌어요.</p>
 </div>
 <div class="card">
   <p id="plNone" class="muted" style="margin:0">도면에서 도형을 누르면 여기서 이름과 크기를 바꿀 수 있어요.</p>

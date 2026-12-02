@@ -509,6 +509,19 @@ function dimH(x1,x2,y,label,r){const st={c:"#8a847c",w:.9,pass:1,j:.5};line(x1,y
   cx.font='14px Gaegu, cursive';const tw=cx.measureText(label).width;cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect((x1+x2)/2-tw/2-5,y-9,tw+10,18);text(label,(x1+x2)/2,y,14,"#6b665e");}
 function dimV(x,y1,y2,label,r){const st={c:"#8a847c",w:.9,pass:1,j:.5};line(x,y1,x,y2,r,st);line(x-5,y1,x+5,y1,r,st);line(x-5,y2,x+5,y2,r,st);
   cx.save();cx.translate(x,(y1+y2)/2);cx.rotate(-Math.PI/2);cx.font='14px Gaegu, cursive';const tw=cx.measureText(label).width;cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect(-tw/2-5,-9,tw+10,18);text(label,0,0,14,"#6b665e");cx.restore();}
+// 기본 도면: 흔한 집 모양을 대략 잡은 예시 (실제 단지·세대 도면이 아님). [이름,왼쪽,위,가로,세로] cm
+const Z=(n,x,y,w,d)=>({type:"zone",name:n,x:x+w/2,y:y+d/2,w,d,h:0});
+const F=(n,x,y,w,d,h,t)=>({type:t||"rect",name:n,x:x+w/2,y:y+d/2,w,d,h:h||""});
+const TPL={
+ room:{room:{w:330,d:300},items:[F("침대",20,20,140,200),F("옷장",190,230,120,60,200),F("책상",190,20,120,60,72)]},
+ one:{room:{w:600,d:400},items:[Z("방",0,0,600,220),Z("욕실",0,220,180,180),Z("현관",180,220,120,180),Z("주방",300,220,300,180),F("침대",440,10,140,200),F("싱크대",330,330,200,60,85),F("냉장고",530,330,60,70,180)]},
+ two:{room:{w:800,d:600},items:[Z("침실1",0,0,330,360),Z("거실",330,0,470,360),Z("침실2",0,360,330,240),Z("욕실",330,360,200,240),Z("현관",530,360,130,240),Z("주방",660,360,140,240)]},
+ villa:{room:{w:900,d:700},items:[Z("침실2",0,0,280,380),Z("거실",280,0,340,380),Z("안방",620,0,280,380),Z("침실3",0,380,280,320),Z("주방",280,380,340,320),Z("욕실",620,380,170,320),Z("현관",790,380,110,320)]},
+ a59:{room:{w:1000,d:590},items:[Z("침실2",0,0,280,360),Z("거실",280,0,400,360),Z("안방",680,0,320,360),Z("욕실",0,360,200,230),Z("현관",200,360,160,230),Z("주방",360,360,320,230),Z("욕실2",680,360,180,230),Z("드레스룸",860,360,140,230)]},
+ a84:{room:{w:1120,d:750},items:[Z("침실2",0,0,300,420),Z("거실",300,0,480,420),Z("안방",780,0,340,420),Z("침실3",0,420,300,330),Z("욕실",300,420,180,200),Z("현관",300,620,180,130),Z("주방·식당",480,420,300,330),Z("욕실2",780,420,170,200),Z("드레스룸",950,420,170,200),Z("수납",780,620,340,130)]}
+};
+// 글자가 칸보다 넓으면 줄여서 넣기 (최소 9px)
+function fitSize(str,size,maxW){cx.font=`${size}px Gaegu, cursive`;const tw=cx.measureText(str).width;return tw>maxW?Math.max(9,Math.floor(size*maxW/tw)):size;}
 const cm=v=>v>=100&&v%100===0?`${v/100}m`:`${v}`;
 function layout(){const cw=wrap.clientWidth;PAD=cw<480?36:46;const W=S.room.w,D=S.room.d;
   scale=Math.min((cw-PAD*2)/W,(Math.min(innerHeight*0.62,640)-PAD*2)/D);scale=Math.max(scale,0.05);
@@ -524,12 +537,12 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
   rect(ox,oy,W,D,r0,{c:k.c,w:k.w*2.2,pass:k.pass,j:k.j});
   dimH(ox,ox+W,oy-22,`${S.room.w} cm`,r0);dimV(ox-22,oy,oy+D,`${S.room.d} cm`,r0);
   for(const it of S.items){const r=rng(it.id),x=ox+(it.x-it.w/2)*scale,y=oy+(it.y-it.d/2)*scale,w=it.w*scale,h=it.d*scale;
-    if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();text(it.name||"구역",x+6,y+12,15,null,"left");continue;}
+    if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();{const nm=it.name||"구역",fs=fitSize(nm,15,w-10);text(nm,x+5,y+12,fs,null,"left");const dm=`${it.w}×${it.d}`,ds=fitSize(dm,11,w-10);if(h>40&&ds>=9&&cx.measureText(dm).width<=w-8)text(dm,x+5,y+12+fs/2+9,ds,"#8a847c","left");}continue;}
     if(it.type==="circle")ellipse(x,y,w,h,r);else{hatch(x,y,w,h,r);rect(x,y,w,h,r);}
-    const fs=clamp(Math.min(w,h)*0.32,11,18);text(it.name||"",x+w/2,y+h/2-(it.name?fs*0.45:0),fs);
-    text(`${it.w}×${it.d}${it.h?" h"+it.h:""}`,x+w/2,y+h/2+fs*0.6,clamp(fs*0.72,9,13),"#7a746b");}
+    const fs=fitSize(it.name||"",clamp(Math.min(w,h)*0.32,10,18),w-6),dm=`${it.w}×${it.d}${it.h?" h"+it.h:""}`,ds=fitSize(dm,clamp(fs*0.72,9,13),w-6);text(it.name||"",x+w/2,y+h/2-(it.name?fs*0.45:0),fs);
+    if(cx.measureText(dm).width<=w-4&&h>fs+ds)text(dm,x+w/2,y+h/2+fs*0.6,ds,"#7a746b");}
   const s=cur();if(s&&!exp){const r=rng(s.id+"d"),x=ox+(s.x-s.w/2)*scale,y=oy+(s.y-s.d/2)*scale;
-    cx.save();cx.strokeStyle="#b4552d";cx.lineWidth=2;cx.setLineDash([4,3]);cx.strokeRect(x-4,y-4,s.w*scale+8,s.d*scale+8);cx.restore();
+    cx.save();cx.strokeStyle="#b4552d";cx.lineWidth=2;cx.setLineDash([4,3]);cx.strokeRect(x-4,y-4,s.w*scale+8,s.d*scale+8);cx.setLineDash([]);cx.fillStyle="#fffdf8";const hx=x+s.w*scale,hy=y+s.d*scale;cx.fillRect(hx-7,hy-7,14,14);cx.strokeRect(hx-7,hy-7,14,14);cx.restore();
     const L=Math.round(s.x-s.w/2),T=Math.round(s.y-s.d/2);cx.save();cx.setLineDash([2,3]);
     if(L>0){cx.strokeStyle="#b4552d";cx.lineWidth=1;cx.beginPath();cx.moveTo(ox,y+s.d*scale/2);cx.lineTo(x,y+s.d*scale/2);cx.stroke();text(`${L}`,ox+(x-ox)/2,y+s.d*scale/2-9,12,"#b4552d");}
     if(T>0){cx.beginPath();cx.strokeStyle="#b4552d";cx.moveTo(x+s.w*scale/2,oy);cx.lineTo(x+s.w*scale/2,y);cx.stroke();text(`${T}`,x+s.w*scale/2+14,oy+(y-oy)/2,12,"#b4552d");}cx.restore();}
@@ -551,10 +564,15 @@ function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type
 function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.items].reverse();
   return order.find(i=>i.type!=="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||order.find(i=>i.type==="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||null;}
 const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
-cv.addEventListener("pointerdown",e=>{const[px,py]=pt(e);const h=hit(px,py);sel=h?h.id:null;
+cv.addEventListener("pointerdown",e=>{const[px,py]=pt(e);const c=cur();
+  if(c){const hx=ox+(c.x+c.w/2)*scale,hy=oy+(c.y+c.d/2)*scale,R=e.pointerType==="touch"?22:12;
+    if(Math.abs(px-hx)<=R&&Math.abs(py-hy)<=R){push();drag={id:c.id,rs:true,L:c.x-c.w/2,T:c.y-c.d/2,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return;}}
+  const h=hit(px,py);sel=h?h.id:null;
   if(h){push();drag={id:h.id,dx:(px-ox)/scale-h.x,dy:(py-oy)/scale-h.y,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();}render();});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const it=S.items.find(i=>i.id===drag.id);if(!it)return;const[px,py]=pt(e);
+  if(drag.rs){const w=clamp(snap((px-ox)/scale-drag.L),10,S.room.w-drag.L),d=clamp(snap((py-oy)/scale-drag.T),10,S.room.d-drag.T);it.w=w;it.d=d;it.x=drag.L+w/2;it.y=drag.T+d/2;drag.moved=true;draw();return;}
   it.x=snap(clamp((px-ox)/scale-drag.dx,it.w/2,S.room.w-it.w/2));it.y=snap(clamp((py-oy)/scale-drag.dy,it.d/2,S.room.d-it.d/2));drag.moved=true;draw();});
+cv.addEventListener("pointermove",e=>{if(drag)return;const c=cur();if(!c){cv.style.cursor="";return;}const[px,py]=pt(e),hx=ox+(c.x+c.w/2)*scale,hy=oy+(c.y+c.d/2)*scale;cv.style.cursor=Math.abs(px-hx)<=12&&Math.abs(py-hy)<=12?"nwse-resize":"";});
 const end=()=>{if(drag){if(!drag.moved)hist.pop();drag=null;render();}};
 cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
 // 키보드: 선택한 것 화살표로 5cm씩 이동, Delete로 삭제
@@ -577,6 +595,11 @@ $("plDel").onclick=()=>{const s=cur();if(!s)return;push();S.items=S.items.filter
 $("plUndo").onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
 $("plClear").onclick=()=>{if(!clearArm){clearArm=true;$("plClear").textContent="한 번 더 누르면 모두 지워요";setTimeout(()=>{clearArm=false;$("plClear").textContent="새 도면";},3000);return;}
   clearArm=false;$("plClear").textContent="새 도면";push();S.items=[];sel=null;render();};
+let tplArm=null;
+document.querySelectorAll("#plTpl .chip").forEach(b=>b.addEventListener("click",()=>{const t=TPL[b.dataset.t];if(!t)return;const msg=$("plTplMsg");
+  if(S.items.length&&tplArm!==b.dataset.t){tplArm=b.dataset.t;msg.textContent=`지금 그린 도면이 "${b.textContent}" 예시로 바뀌어요. 한 번 더 누르면 불러옵니다. (되돌리기로 돌아올 수 있어요)`;setTimeout(()=>{if(tplArm===b.dataset.t){tplArm=null;msg.textContent="";}},4000);return;}
+  tplArm=null;push();S.room={...t.room};S.items=t.items.map(i=>({...i,id:uid()}));sel=null;
+  msg.textContent=`"${b.textContent}" 예시를 불러왔어요 (전체 ${t.room.w}×${t.room.d} cm). 대략적인 예시라 실제 치수로 고쳐 쓰세요.`;render();}));
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
   if(s&&s.type!=="zone"&&!s.name){push();s.name=n;render();}else add(b.dataset.z?"zone":"rect",n);}));
