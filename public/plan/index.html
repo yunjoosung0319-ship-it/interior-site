@@ -40,6 +40,8 @@
     <button type="button" class="chip" id="plAddR">+ 사각형</button>
     <button type="button" class="chip" id="plAddC">+ 원</button>
     <button type="button" class="chip" id="plAddZ">+ 구역(점선)</button>
+    <button type="button" class="chip" id="plAddDoor">+ 문</button>
+    <button type="button" class="chip" id="plAddWin">+ 창문</button>
   </div>
   <p class="hint" style="margin:8px 0 4px">이름을 눌러 바로 추가할 수도 있어요. 크기는 추가한 뒤 아래에서 바꾸세요.</p>
   <div class="presets" id="plNames">
@@ -58,7 +60,7 @@
       <div><label for="plW">가로 (cm)</label><input id="plW" type="number" inputmode="numeric" min="1" step="5"></div>
       <div><label for="plD">세로 (cm)</label><input id="plD" type="number" inputmode="numeric" min="1" step="5"></div>
       <div><label for="plH">높이 (cm, 선택)</label><input id="plH" type="number" inputmode="numeric" min="1" step="5"></div>
-      <div><label for="plShape">모양</label><select id="plShape"><option value="rect">사각형</option><option value="circle">원</option><option value="zone">구역(점선)</option></select></div>
+      <div><label for="plShape">모양</label><select id="plShape"><option value="rect">사각형</option><option value="circle">원</option><option value="zone">구역(점선)</option><option value="door">문</option><option value="window">창문</option></select></div>
     </div>
     <div class="presets" style="margin-top:10px">
       <button type="button" class="chip" id="plRot">90° 돌리기</button>

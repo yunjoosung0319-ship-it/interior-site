@@ -512,16 +512,26 @@ function dimV(x,y1,y2,label,r){const st={c:"#8a847c",w:.9,pass:1,j:.5};line(x,y1
 // 기본 도면: 한국 판상형 아파트·빌라·원룸의 흔한 방 배치를 단순화한 예시 (특정 단지 도면 아님). 위=현관(북), 아래=거실 창(남). [이름,왼쪽,위,가로,세로] cm
 const Z=(n,x,y,w,d)=>({type:"zone",name:n,x:x+w/2,y:y+d/2,w,d,h:0});
 const F=(n,x,y,w,d,h,t)=>({type:t||"rect",name:n,x:x+w/2,y:y+d/2,w,d,h:h||""});
+const WIN=(x,w,D)=>({type:"window",name:"",x:x+w/2,y:D-7.5,w,d:15,h:""});
+const DOOR=(x,y,rot,w)=>({type:"door",name:"",x:x+(w||90)/2,y:y+(w||90)/2,w:w||90,d:w||90,h:"",rot});
 const TPL={
- room:{room:{w:330,d:360},items:[F("침대",90,10,150,200,""),F("협탁",40,10,45,40,50),F("협탁",245,10,45,40,50),F("옷장",0,300,240,60,230)]},
- one:{room:{w:360,d:620},items:[Z("욕실",0,0,150,220),Z("현관",150,0,210,100),Z("주방",150,100,210,120),Z("방",0,220,360,400),F("싱크대",300,100,60,120,85),F("냉장고",300,220,60,65,170),F("옷장",300,285,60,100,200),F("침대",0,420,110,200),F("책상",250,560,110,60,72)]},
- two:{room:{w:860,d:540},items:[Z("욕실",0,0,190,240),Z("주방",190,0,340,240),Z("현관",530,0,140,240),Z("다용도실",670,0,190,240),Z("큰방",0,240,330,300),Z("거실",330,240,280,300),Z("작은방",610,240,250,300)]},
- villa:{room:{w:960,d:660},items:[Z("작은방2",0,0,270,340),Z("욕실",270,0,170,230),Z("복도",270,230,170,110),Z("주방",440,0,360,340),Z("현관",800,0,160,200),Z("다용도실",800,200,160,140),Z("안방",0,340,340,320),Z("거실",340,340,340,320),Z("작은방1",680,340,280,320)]},
- a59:{room:{w:900,d:680},items:[Z("침실3",0,0,260,250),Z("복도",0,250,260,110),Z("침실2",0,360,260,320),Z("주방·식당",260,0,360,310),Z("거실",260,310,360,370),Z("현관",620,0,140,210),Z("욕실",760,0,140,210),Z("드레스룸",620,210,280,110),Z("안방",620,320,280,360),F("싱크대",560,60,60,220,85),F("식탁",380,170,120,80,72),F("소파",270,465,90,200,80),F("침대",685,450,150,200)]},
- a84:{room:{w:1230,d:690},items:[Z("팬트리",0,0,170,250),Z("욕실",170,0,210,250),Z("현관",380,0,140,250),Z("복도",0,250,520,110),Z("침실3",0,360,260,330),Z("침실2",260,360,260,330),Z("주방·식당",520,0,380,330),Z("거실",520,330,380,360),Z("드레스룸",900,0,170,330),Z("욕실2",1070,0,160,330),Z("안방",900,330,330,360),F("싱크대",840,60,60,240,85),F("식탁",640,180,140,80,72),F("소파",530,470,90,220,80),F("침대",1020,525,200,150)]}
+ room:{room:{w:330,d:360},items:[F("침대",90,10,150,200,""),F("협탁",40,10,45,40,50),F("협탁",245,10,45,40,50),F("옷장",0,300,240,60,230),DOOR(240,270,0)]},
+ one:{room:{w:360,d:620},items:[Z("욕실",0,0,150,220),Z("현관",150,0,210,100),Z("주방",150,100,210,120),Z("방",0,220,360,400),F("싱크대",300,100,60,120,85),F("냉장고",300,220,60,65,170),F("옷장",300,285,60,100,200),F("침대",0,420,110,200),F("책상",250,560,110,60,72),WIN(60,240,620),DOOR(210,0,2)]},
+ two:{room:{w:860,d:540},items:[Z("욕실",0,0,190,240),Z("주방",190,0,340,240),Z("현관",530,0,140,240),Z("다용도실",670,0,190,240),Z("큰방",0,240,330,300),Z("거실",330,240,280,300),Z("작은방",610,240,250,300),WIN(45,240,540),WIN(370,200,540),WIN(635,200,540),DOOR(555,0,2)]},
+ villa:{room:{w:960,d:660},items:[Z("작은방2",0,0,270,340),Z("욕실",270,0,170,230),Z("복도",270,230,170,110),Z("주방",440,0,360,340),Z("현관",800,0,160,200),Z("다용도실",800,200,160,140),Z("안방",0,340,340,320),Z("거실",340,340,340,320),Z("작은방1",680,340,280,320),WIN(50,240,660),WIN(380,260,660),WIN(710,220,660),DOOR(835,0,2)]},
+ a59:{room:{w:900,d:680},items:[Z("침실3",0,0,260,250),Z("복도",0,250,260,110),Z("침실2",0,360,260,320),Z("주방·식당",260,0,360,310),Z("거실",260,310,360,370),Z("현관",620,0,140,210),Z("욕실",760,0,140,210),Z("드레스룸",620,210,280,110),Z("안방",620,320,280,360),F("싱크대",560,60,60,220,85),F("식탁",380,170,120,80,72),F("소파",270,465,90,200,80),F("침대",685,450,150,200),WIN(30,200,680),WIN(290,300,680),WIN(660,200,680),DOOR(645,0,2)]},
+ a84:{room:{w:1230,d:690},items:[Z("팬트리",0,0,170,250),Z("욕실",170,0,210,250),Z("현관",380,0,140,250),Z("복도",0,250,520,110),Z("침실3",0,360,260,330),Z("침실2",260,360,260,330),Z("주방·식당",520,0,380,330),Z("거실",520,330,380,360),Z("드레스룸",900,0,170,330),Z("욕실2",1070,0,160,330),Z("안방",900,330,330,360),F("싱크대",840,60,60,240,85),F("식탁",640,180,140,80,72),F("소파",530,470,90,220,80),F("침대",1020,525,200,150),WIN(30,200,690),WIN(290,200,690),WIN(550,320,690),WIN(945,240,690),DOOR(405,0,2)]}
 };
 // 글자가 칸보다 넓으면 줄여서 넣기 (최소 9px)
 function fitSize(str,size,maxW){cx.font=`${size}px Gaegu, cursive`;const tw=cx.measureText(str).width;return tw>maxW?Math.max(9,Math.floor(size*maxW/tw)):size;}
+// 문: 상자 안에서 경첩 모서리·열리는 방향을 rot(0~7)로 바꿈. 벽 개구부 + 문짝 + 열림 호
+function door(x,y,w,h,rot,r){cx.save();cx.translate(x+w/2,y+h/2);const q=rot%4,m=rot>=4;cx.rotate(q*Math.PI/2);if(m)cx.scale(-1,1);
+  const a=q%2?h:w,b=q%2?w:h,L=Math.min(a,b);const x0=-a/2,y0=b/2;
+  cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect(x0,y0-3,a,6);
+  line(x0,y0,x0,y0-L,r);const k=ink();cx.strokeStyle=k.c;cx.lineWidth=.9;cx.setLineDash([3,3]);cx.beginPath();cx.arc(x0,y0,L,-Math.PI/2,0);cx.stroke();cx.setLineDash([]);
+  line(x0-2,y0,x0+a+2,y0,r,{c:k.c,w:.8,pass:1,j:.3});cx.restore();}
+// 창문이 벽에 붙어 있으면 벽선 위(벽 두께 안)에 걸쳐 그림
+const x0w=it=>ox+(it.x-it.w/2)*scale,y0w=it=>oy+(it.y-it.d/2)*scale;
 const cm=v=>v>=100&&v%100===0?`${v/100}m`:`${v}`;
 function layout(){const cw=wrap.clientWidth;PAD=cw<480?36:46;const W=S.room.w,D=S.room.d;
   scale=Math.min((cw-PAD*2)/W,(Math.min(innerHeight*0.62,640)-PAD*2)/D);scale=Math.max(scale,0.05);
@@ -538,6 +548,12 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
   dimH(ox,ox+W,oy-22,`${S.room.w} cm`,r0);dimV(ox-22,oy,oy+D,`${S.room.d} cm`,r0);
   for(const it of S.items){const r=rng(it.id),x=ox+(it.x-it.w/2)*scale,y=oy+(it.y-it.d/2)*scale,w=it.w*scale,h=it.d*scale;
     if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();{const nm=it.name||"구역",fs=fitSize(nm,15,w-10);text(nm,x+5,y+12,fs,null,"left");const dm=`${it.w}×${it.d}`,ds=fitSize(dm,11,w-10);if(h>40&&ds>=9&&cx.measureText(dm).width<=w-8)text(dm,x+5,y+12+fs/2+9,ds,"#8a847c","left");}continue;}
+    if(it.type==="door"){door(x,y,w,h,it.rot||0,r);continue;}
+    if(it.type==="window"){const k2=ink(),R=S.room,e=.5;let x=x0w(it),y=y0w(it);
+      if(it.d<=it.w){if(it.y+it.d/2>=R.d-e)y+=h/2;else if(it.y-it.d/2<=e)y-=h/2;}else{if(it.x+it.w/2>=R.w-e)x+=w/2;else if(it.x-it.w/2<=e)x-=w/2;}cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect(x,y,w,h);const hz=w>=h;
+      if(hz){line(x,y,x+w,y,r);line(x,y+h,x+w,y+h,r);line(x,y+h/2,x+w,y+h/2,r,{c:k2.c,w:.8,pass:1,j:.4});line(x,y,x,y+h,r);line(x+w,y,x+w,y+h,r);}
+      else{line(x,y,x,y+h,r);line(x+w,y,x+w,y+h,r);line(x+w/2,y,x+w/2,y+h,r,{c:k2.c,w:.8,pass:1,j:.4});line(x,y,x+w,y,r);line(x,y+h,x+w,y+h,r);}
+      continue;}
     if(it.type==="circle")ellipse(x,y,w,h,r);else{hatch(x,y,w,h,r);rect(x,y,w,h,r);}
     const fs=fitSize(it.name||"",clamp(Math.min(w,h)*0.32,10,18),w-6),dm=`${it.w}×${it.d}${it.h?" h"+it.h:""}`,ds=fitSize(dm,clamp(fs*0.72,9,13),w-6);text(it.name||"",x+w/2,y+h/2-(it.name?fs*0.45:0),fs);
     if(cx.measureText(dm).width<=w-4&&h>fs+ds)text(dm,x+w/2,y+h/2+fs*0.6,ds,"#7a746b");}
@@ -550,15 +566,16 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
 }
 function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
   if(s){$("plName").value=s.name||"";$("plW").value=s.w;$("plD").value=s.d;$("plH").value=s.h||"";$("plH").disabled=s.type==="zone";
-    $("plShape").value=s.type;}
+    $("plShape").value=s.type;$("plRot").textContent=s.type==="door"?"여는 방향 바꾸기":"90° 돌리기";}
   $("plRW").value=S.room.w;$("plRD").value=S.room.d;
   document.querySelectorAll("input[name=plPen]").forEach(i=>i.checked=i.value===S.pen);
-  $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
+  $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
   $("plUndo").disabled=!hist.length;}
 function render(){draw();panel();save();}
-function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:60;
+function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:60;
   const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(S.room.w/2,w/2,S.room.w-w/2)),y:snap(clamp(S.room.d/2,d/2,S.room.d-d/2))};
-  if(type!=="zone"){const others=S.items.filter(i=>i.type!=="zone"),free=(x,y)=>others.every(o=>Math.abs(x-o.x)>=(w+o.w)/2+10||Math.abs(y-o.y)>=(d+o.d)/2+10);
+  if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
+  else if(type!=="zone"){const others=S.items.filter(i=>i.type!=="zone"),free=(x,y)=>others.every(o=>Math.abs(x-o.x)>=(w+o.w)/2+10||Math.abs(y-o.y)>=(d+o.d)/2+10);
     outer:for(let y=d/2+10;y<=S.room.d-d/2;y+=20)for(let x=w/2+10;x<=S.room.w-w/2;x+=20)if(free(x,y)){it.x=snap(x);it.y=snap(y);break outer;}}
   if(type==="zone")S.items.unshift(it);else S.items.push(it);sel=it.id;render();}
 function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.items].reverse();
@@ -585,11 +602,11 @@ let editing=false;const beginEdit=()=>{if(!editing){push();editing=true;}};
 ["plName","plW","plD","plH"].forEach(k=>{$(k).addEventListener("focus",()=>editing=false);$(k).addEventListener("input",()=>{const s=cur();if(!s)return;beginEdit();
   if(k==="plName")s.name=$(k).value.slice(0,24);else{const v=num($(k).value,1,5000);if(k==="plH"){s.h=$(k).value===""?"":(v||s.h);}else if(v){s[k==="plW"?"w":"d"]=v;fit(s);}}
   draw();save();$("plList").querySelector(`[data-id="${s.id}"]`)&&panel();});});
-$("plShape").addEventListener("change",()=>{const s=cur();if(!s)return;push();s.type=$("plShape").value;if(s.type==="zone")s.h=0;render();});
+$("plShape").addEventListener("change",()=>{const s=cur();if(!s)return;push();s.type=$("plShape").value;if(s.type==="zone")s.h=0;if(s.type==="door"&&s.rot==null)s.rot=0;render();});
 ["plRW","plRD"].forEach(k=>$(k).addEventListener("change",()=>{const v=num($(k).value,50,10000);if(!v){panel();return;}push();S.room[k==="plRW"?"w":"d"]=v;S.items.forEach(fit);render();}));
 document.querySelectorAll("input[name=plPen]").forEach(i=>i.addEventListener("change",()=>{S.pen=i.value;render();}));
-$("plAddR").onclick=()=>add("rect");$("plAddC").onclick=()=>add("circle");$("plAddZ").onclick=()=>add("zone");
-$("plRot").onclick=()=>{const s=cur();if(!s)return;push();[s.w,s.d]=[s.d,s.w];fit(s);render();};
+$("plAddR").onclick=()=>add("rect");$("plAddC").onclick=()=>add("circle");$("plAddZ").onclick=()=>add("zone");$("plAddDoor").onclick=()=>add("door","");$("plAddWin").onclick=()=>add("window","");
+$("plRot").onclick=()=>{const s=cur();if(!s)return;push();if(s.type==="door")s.rot=((s.rot||0)+1)%8;else{[s.w,s.d]=[s.d,s.w];fit(s);}render();};
 $("plDup").onclick=()=>{const s=cur();if(!s)return;push();const c={...s,id:uid()};c.x=clamp(s.x+20,c.w/2,S.room.w-c.w/2);c.y=clamp(s.y+20,c.d/2,S.room.d-c.d/2);S.items.push(c);sel=c.id;render();};
 $("plDel").onclick=()=>{const s=cur();if(!s)return;push();S.items=S.items.filter(i=>i.id!==s.id);sel=null;render();};
 $("plUndo").onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
