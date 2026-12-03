@@ -548,6 +548,9 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
   dimH(ox,ox+W,oy-22,`${S.room.w} cm`,r0);dimV(ox-22,oy,oy+D,`${S.room.d} cm`,r0);
   for(const it of S.items){const r=rng(it.id),x=ox+(it.x-it.w/2)*scale,y=oy+(it.y-it.d/2)*scale,w=it.w*scale,h=it.d*scale;
     if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();{const nm=it.name||"구역",fs=fitSize(nm,15,w-10);text(nm,x+5,y+12,fs,null,"left");const dm=`${it.w}×${it.d}`,ds=fitSize(dm,11,w-10);if(h>40&&ds>=9&&cx.measureText(dm).width<=w-8)text(dm,x+5,y+12+fs/2+9,ds,"#8a847c","left");}continue;}
+    if(it.type==="void"){const k3=ink();cx.fillStyle=S.pen==="pen"?"#e9e4da":"#ebe6dc";cx.fillRect(x,y,w,h);cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.globalAlpha=.35;
+      for(let t=-h;t<w;t+=7)line(x+t,y+h,x+t+h,y,r,{c:k3.c,w:.7,pass:1,j:.4});cx.restore();rect(x,y,w,h,r,{c:k3.c,w:k3.w*2.2,pass:k3.pass,j:k3.j});
+      if(w>40&&h>20)text("벽 밖",x+w/2,y+h/2,fitSize("벽 밖",13,w-8),"#7a746b");continue;}
     if(it.type==="door"){door(x,y,w,h,it.rot||0,r);continue;}
     if(it.type==="window"){const k2=ink(),R=S.room,e=.5;let x=x0w(it),y=y0w(it);
       if(it.d<=it.w){if(it.y+it.d/2>=R.d-e)y+=h/2;else if(it.y-it.d/2<=e)y-=h/2;}else{if(it.x+it.w/2>=R.w-e)x+=w/2;else if(it.x-it.w/2<=e)x-=w/2;}cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect(x,y,w,h);const hz=w>=h;
@@ -578,15 +581,15 @@ function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
     $("plShape").value=s.type;$("plRot").textContent=s.type==="door"?"여는 방향 바꾸기":"90° 돌리기";}
   $("plRW").value=S.room.w;$("plRD").value=S.room.d;
   document.querySelectorAll("input[name=plPen]").forEach(i=>i.checked=i.value===S.pen);
-  $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
+  $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
   $("plUndo").disabled=!hist.length;}
 function render(){draw();panel();save();}
-function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:60;
+function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:type==="void"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:type==="void"?150:60;
   const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(S.room.w/2,w/2,S.room.w-w/2)),y:snap(clamp(S.room.d/2,d/2,S.room.d-d/2))};
-  if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
+  if(type==="void"){it.x=S.room.w-w/2;it.y=d/2;it.h="";}else if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
   else if(type!=="zone"){const others=S.items.filter(i=>i.type!=="zone"),free=(x,y)=>others.every(o=>Math.abs(x-o.x)>=(w+o.w)/2+10||Math.abs(y-o.y)>=(d+o.d)/2+10);
     outer:for(let y=d/2+10;y<=S.room.d-d/2;y+=20)for(let x=w/2+10;x<=S.room.w-w/2;x+=20)if(free(x,y)){it.x=snap(x);it.y=snap(y);break outer;}}
-  if(type==="zone")S.items.unshift(it);else S.items.push(it);sel=it.id;render();}
+  if(type==="zone"||type==="void")S.items.unshift(it);else S.items.push(it);sel=it.id;render();}
 function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.items].reverse();
   return order.find(i=>i.type!=="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||order.find(i=>i.type==="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||null;}
 const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
@@ -614,7 +617,7 @@ let editing=false;const beginEdit=()=>{if(!editing){push();editing=true;}};
 $("plShape").addEventListener("change",()=>{const s=cur();if(!s)return;push();s.type=$("plShape").value;if(s.type==="zone")s.h=0;if(s.type==="door"&&s.rot==null)s.rot=0;render();});
 ["plRW","plRD"].forEach(k=>$(k).addEventListener("change",()=>{const v=num($(k).value,50,10000);if(!v){panel();return;}push();S.room[k==="plRW"?"w":"d"]=v;S.items.forEach(fit);render();}));
 document.querySelectorAll("input[name=plPen]").forEach(i=>i.addEventListener("change",()=>{S.pen=i.value;render();}));
-$("plAddR").onclick=()=>add("rect");$("plAddC").onclick=()=>add("circle");$("plAddZ").onclick=()=>add("zone");$("plAddDoor").onclick=()=>add("door","");$("plAddWin").onclick=()=>add("window","");
+$("plAddR").onclick=()=>add("rect");$("plAddC").onclick=()=>add("circle");$("plAddZ").onclick=()=>add("zone");$("plAddDoor").onclick=()=>add("door","");$("plAddWin").onclick=()=>add("window","");$("plAddVoid").onclick=()=>add("void","");
 $("plRot").onclick=()=>{const s=cur();if(!s)return;push();if(s.type==="door")s.rot=((s.rot||0)+1)%8;else{[s.w,s.d]=[s.d,s.w];fit(s);}render();};
 $("plDup").onclick=()=>{const s=cur();if(!s)return;push();const c={...s,id:uid()};c.x=clamp(s.x+20,c.w/2,S.room.w-c.w/2);c.y=clamp(s.y+20,c.d/2,S.room.d-c.d/2);S.items.push(c);sel=c.id;render();};
 $("plDel").onclick=()=>{const s=cur();if(!s)return;push();S.items=S.items.filter(i=>i.id!==s.id);sel=null;render();};
@@ -640,7 +643,7 @@ $("plSaved").addEventListener("click",e=>{const l=e.target.closest("[data-load]"
 savedUI();
 // 공유 링크: 도면을 주소(#p=…)에 담음. 서버로 보내지 않음
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify({r:[o.room.w,o.room.d],p:o.pen==="pen"?1:0,i:o.items.map(i=>[i.type[0],i.name,i.w,i.d,i.h||0,i.x,i.y,i.rot||0])}))));
-const T={r:"rect",c:"circle",z:"zone",d:"door",w:"window"};
+const T={r:"rect",c:"circle",z:"zone",d:"door",w:"window",v:"void"};
 function dec(t){const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||!Array.isArray(o.r)||!Array.isArray(o.i))throw 0;
   return{room:{w:clamp(+o.r[0]||600,50,10000),d:clamp(+o.r[1]||450,50,10000)},pen:o.p?"pen":"pencil",items:o.i.slice(0,300).map(a=>({id:uid(),type:T[a[0]]||"rect",name:String(a[1]||"").slice(0,24),w:+a[2]||10,d:+a[3]||10,h:+a[4]||"",x:+a[5]||0,y:+a[6]||0,rot:(+a[7]||0)%8}))};}
 $("plShare").onclick=()=>{const u=location.origin+location.pathname+"#p="+enc(S);const m=$("plSavedMsg");
@@ -649,7 +652,7 @@ $("plShare").onclick=()=>{const u=location.origin+location.pathname+"#p="+enc(S)
 if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=o;sel=null;$("plSavedMsg").textContent="공유받은 도면을 열었어요. 내 도면은 되돌리기로 돌아갈 수 있어요.";history.replaceState(null,"",location.pathname);}catch(e){$("plSavedMsg").textContent="공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.";}}
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
-  if(s&&s.type!=="zone"&&!s.name){push();s.name=n;render();}else add(b.dataset.z?"zone":"rect",n);}));
+  if(s&&(s.type==="rect"||s.type==="circle")&&!s.name){push();s.name=n;render();}else add(b.dataset.z?"zone":"rect",n);}));
 $("plPng").onclick=()=>{const keep=sel;sel=null;draw(true);cv.toBlob(bl=>{sel=keep;draw();if(!bl)return;const u=URL.createObjectURL(bl),a=document.createElement("a");a.download="plan.png";a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);},"image/png");};
 // A4 인쇄: 내보내기용으로 다시 그린 도면을 이미지로 넣고 인쇄 (가로가 길면 가로 방향 권장)
 $("plPrint").onclick=()=>{const keep=sel;sel=null;draw(true);const url=cv.toDataURL("image/png");sel=keep;draw();

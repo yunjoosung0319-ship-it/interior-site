@@ -42,7 +42,9 @@
     <button type="button" class="chip" id="plAddZ">+ 구역(점선)</button>
     <button type="button" class="chip" id="plAddDoor">+ 문</button>
     <button type="button" class="chip" id="plAddWin">+ 창문</button>
+    <button type="button" class="chip" id="plAddVoid">+ 벽 밖(ㄱ자 방)</button>
   </div>
+  <p class="hint" style="margin:8px 0 0">ㄱ자나 ㄷ자 방은 네모 방을 그린 뒤 모서리에 "벽 밖"을 놓고 크기를 맞추면 돼요.</p>
   <p class="hint" style="margin:8px 0 4px">이름을 눌러 바로 추가할 수도 있어요. 크기는 추가한 뒤 아래에서 바꾸세요.</p>
   <div class="presets" id="plNames">
     <button type="button" class="chip">침대</button><button type="button" class="chip">소파</button><button type="button" class="chip">식탁</button><button type="button" class="chip">책상</button><button type="button" class="chip">옷장</button><button type="button" class="chip">냉장고</button><button type="button" class="chip">수납장</button><button type="button" class="chip">카운터</button><button type="button" class="chip">진열대</button><button type="button" class="chip">테이블</button><button type="button" class="chip">의자</button><button type="button" class="chip" data-z="1">주방</button><button type="button" class="chip" data-z="1">욕실</button><button type="button" class="chip" data-z="1">창고</button>
@@ -61,7 +63,7 @@
       <div><label for="plW">가로 (cm)</label><input id="plW" type="number" inputmode="numeric" min="1" step="5"></div>
       <div><label for="plD">세로 (cm)</label><input id="plD" type="number" inputmode="numeric" min="1" step="5"></div>
       <div><label for="plH">높이 (cm, 선택)</label><input id="plH" type="number" inputmode="numeric" min="1" step="5"></div>
-      <div><label for="plShape">모양</label><select id="plShape"><option value="rect">사각형</option><option value="circle">원</option><option value="zone">구역(점선)</option><option value="door">문</option><option value="window">창문</option></select></div>
+      <div><label for="plShape">모양</label><select id="plShape"><option value="rect">사각형</option><option value="circle">원</option><option value="zone">구역(점선)</option><option value="door">문</option><option value="window">창문</option><option value="void">벽 밖</option></select></div>
     </div>
     <div class="presets" style="margin-top:10px">
       <button type="button" class="chip" id="plRot">90° 돌리기</button>
