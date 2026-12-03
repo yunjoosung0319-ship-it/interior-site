@@ -559,9 +559,18 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
     if(cx.measureText(dm).width<=w-4&&h>fs+ds)text(dm,x+w/2,y+h/2+fs*0.6,ds,"#7a746b");}
   const s=cur();if(s&&!exp){const r=rng(s.id+"d"),x=ox+(s.x-s.w/2)*scale,y=oy+(s.y-s.d/2)*scale;
     cx.save();cx.strokeStyle="#b4552d";cx.lineWidth=2;cx.setLineDash([4,3]);cx.strokeRect(x-4,y-4,s.w*scale+8,s.d*scale+8);cx.setLineDash([]);cx.fillStyle="#fffdf8";const hx=x+s.w*scale,hy=y+s.d*scale;cx.fillRect(hx-7,hy-7,14,14);cx.strokeRect(hx-7,hy-7,14,14);cx.restore();
-    const L=Math.round(s.x-s.w/2),T=Math.round(s.y-s.d/2);cx.save();cx.setLineDash([2,3]);
-    if(L>0){cx.strokeStyle="#b4552d";cx.lineWidth=1;cx.beginPath();cx.moveTo(ox,y+s.d*scale/2);cx.lineTo(x,y+s.d*scale/2);cx.stroke();text(`${L}`,ox+(x-ox)/2,y+s.d*scale/2-9,12,"#b4552d");}
-    if(T>0){cx.beginPath();cx.strokeStyle="#b4552d";cx.moveTo(x+s.w*scale/2,oy);cx.lineTo(x+s.w*scale/2,y);cx.stroke();text(`${T}`,x+s.w*scale/2+14,oy+(y-oy)/2,12,"#b4552d");}cx.restore();}
+    // 통로 폭: 선택한 것에서 네 방향으로 가장 가까운 가구(구역·창문 제외) 또는 벽까지 거리
+    const sl=s.x-s.w/2,sr=s.x+s.w/2,st=s.y-s.d/2,sb=s.y+s.d/2,obs=s.type==="zone"?[]:S.items.filter(o=>o!==s&&o.type!=="zone"&&o.type!=="window");
+    const ovY=o=>o.y-o.d/2<sb&&o.y+o.d/2>st,ovX=o=>o.x-o.w/2<sr&&o.x+o.w/2>sl;
+    const gap=[["L",sl,obs.filter(o=>ovY(o)&&o.x+o.w/2<=sl).map(o=>sl-(o.x+o.w/2))],["R",S.room.w-sr,obs.filter(o=>ovY(o)&&o.x-o.w/2>=sr).map(o=>(o.x-o.w/2)-sr)],
+      ["T",st,obs.filter(o=>ovX(o)&&o.y+o.d/2<=st).map(o=>st-(o.y+o.d/2))],["B",S.room.d-sb,obs.filter(o=>ovX(o)&&o.y-o.d/2>=sb).map(o=>(o.y-o.d/2)-sb)]];
+    cx.save();cx.setLineDash([2,3]);cx.strokeStyle="#b4552d";cx.lineWidth=1;const cyM=y+s.d*scale/2,cxM=x+s.w*scale/2;
+    for(const[dir,wall,gs]of gap){const g=Math.round(Math.min(wall,...gs));if(g<=0)continue;const px=g*scale;if(px<6)continue;const col="#b4552d";cx.strokeStyle=col;cx.beginPath();
+      if(dir==="L"){cx.moveTo(x-px,cyM);cx.lineTo(x,cyM);cx.stroke();text(`${g}`,x-px/2,cyM-9,12,col);}
+      if(dir==="R"){const xr=x+s.w*scale;cx.moveTo(xr,cyM);cx.lineTo(xr+px,cyM);cx.stroke();text(`${g}`,xr+px/2,cyM-9,12,col);}
+      if(dir==="T"){cx.moveTo(cxM,y-px);cx.lineTo(cxM,y);cx.stroke();text(`${g}`,cxM+14,y-px/2,12,col);}
+      if(dir==="B"){const yb=y+s.d*scale;cx.moveTo(cxM,yb);cx.lineTo(cxM,yb+px);cx.stroke();text(`${g}`,cxM+14,yb+px/2,12,col);}}
+    cx.restore();}
   if(exp){text(`배치도 · 방 ${S.room.w}×${S.room.d} cm`,ox,oy+D+30,16,null,"left");text("interior.yoonjoosung.com · 단위 cm · 참고용 배치",ox,oy+D+50,12,"#8a847c","left");}
 }
 function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
