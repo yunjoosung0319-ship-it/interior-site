@@ -76,6 +76,7 @@
     <button type="button" class="btn ghost" id="plUndo">되돌리기</button>
     <button type="button" class="btn ghost" id="plClear">새 도면</button>
     <button type="button" class="btn ghost" id="plShare">공유 링크</button>
+    <button type="button" class="btn ghost" id="plPrint">인쇄 (A4)</button>
   </div>
   <h2 style="margin-top:16px">내 도면 보관함</h2>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="plSaveName" type="text" maxlength="20" placeholder="이름 (예: 우리집)" style="flex:1;min-width:160px"><button type="button" class="btn ghost" id="plSave">지금 도면 보관</button></div>
@@ -84,7 +85,8 @@
   <p class="hint" id="plSavedMsg" style="margin:4px 0 0" aria-live="polite"></p>
   <p class="hint" style="margin:10px 0 0">그린 도면은 이 기기 브라우저에만 저장됩니다. 업체와 상담할 때 이미지로 저장해 보여 주면 원하는 배치를 설명하기 쉬워요. 구조 변경이나 설비 위치는 현장 확인이 필요합니다.</p>
 </div>
-</div></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
+</div>
+<div id="plPrintBox" class="plprint" aria-hidden="true"><img id="plPrintImg" alt="배치 도면 인쇄용"></div></main><footer><p>이 사이트의 금액은 공개 자료와 실무 경험을 바탕으로 한 참고 범위이며, 특정 업체의 견적이나 가격을 보장하지 않습니다. 구조 변경(벽 철거·확장)은 관리사무소와 전문가 확인이 필요합니다. 입력한 값은 서버로 보내지 않고 이 기기 브라우저에만 저장됩니다.</p>
 <p><a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · 비용 범위 참고: 아정당 「아파트 리모델링 비용 평당 가격」(2026-06 갱신)</p></footer><script src="/app.js"></script>
 </body>
 </html>
