@@ -626,6 +626,18 @@ document.querySelectorAll("#plTpl .chip").forEach(b=>b.addEventListener("click",
   if(S.items.length&&tplArm!==b.dataset.t){tplArm=b.dataset.t;msg.textContent=`지금 그린 도면이 "${b.textContent}" 예시로 바뀌어요. 한 번 더 누르면 불러옵니다. (되돌리기로 돌아올 수 있어요)`;setTimeout(()=>{if(tplArm===b.dataset.t){tplArm=null;msg.textContent="";}},4000);return;}
   tplArm=null;push();S.room={...t.room};S.items=t.items.map(i=>({...i,id:uid()}));sel=null;
   msg.textContent=`"${b.textContent}" 예시를 불러왔어요 (전체 ${t.room.w}×${t.room.d} cm, 위쪽이 현관, 아래쪽이 거실 창). 흔한 구조를 단순화한 예시라 우리 집 치수로 고쳐 쓰세요.`;render();}));
+// 보관함: 여러 도면을 이름 붙여 이 브라우저에 보관 (최대 20개)
+let saved=store.get("ic_plans",[]);if(!Array.isArray(saved))saved=[];let loadArm=null;
+const esc=t=>String(t).replace(/[<&"]/g,c=>({"<":"&lt;","&":"&amp;",'"':"&quot;"})[c]);
+function savedUI(){$("plSaved").innerHTML=saved.length?saved.map((p,i)=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center"><button type="button" data-load="${i}" style="all:unset;cursor:pointer">${esc(p.name)} <small>${p.plan.room.w}×${p.plan.room.d}</small></button><button type="button" data-rm="${i}" aria-label="${esc(p.name)} 지우기" style="all:unset;cursor:pointer;color:var(--muted)">×</button></span>`).join(""):'<span class="muted">보관한 도면이 없어요.</span>';}
+$("plSave").onclick=()=>{const n=($("plSaveName").value.trim()||`도면 ${saved.length+1}`).slice(0,20);const i=saved.findIndex(p=>p.name===n);const rec={name:n,plan:JSON.parse(JSON.stringify(S))};
+  if(i>=0)saved[i]=rec;else{if(saved.length>=20){$("plSavedMsg").textContent="20개까지 보관할 수 있어요. 안 쓰는 도면을 ×로 지워 주세요.";return;}saved.push(rec);}
+  store.set("ic_plans",saved);$("plSaveName").value="";$("plSavedMsg").textContent=`"${n}" ${i>=0?"덮어써서 ":""}보관했어요.`;savedUI();};
+$("plSaved").addEventListener("click",e=>{const l=e.target.closest("[data-load]"),r=e.target.closest("[data-rm]");const m=$("plSavedMsg");
+  if(r){const i=+r.dataset.rm;if(loadArm!=="rm"+i){loadArm="rm"+i;m.textContent=`"${saved[i].name}"을(를) 지울까요? ×를 한 번 더 누르면 지워요.`;return;}loadArm=null;const n=saved[i].name;saved.splice(i,1);store.set("ic_plans",saved);m.textContent=`"${n}"을(를) 지웠어요.`;savedUI();return;}
+  if(l){const i=+l.dataset.load;if(S.items.length&&loadArm!=="ld"+i){loadArm="ld"+i;m.textContent=`지금 도면이 "${saved[i].name}"(으)로 바뀌어요. 한 번 더 누르면 불러옵니다. (되돌리기 가능)`;return;}
+    loadArm=null;push();S=JSON.parse(JSON.stringify(saved[i].plan));sel=null;$("plSaveName").value=saved[i].name;m.textContent=`"${saved[i].name}"을(를) 불러왔어요.`;render();}});
+savedUI();
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
   if(s&&s.type!=="zone"&&!s.name){push();s.name=n;render();}else add(b.dataset.z?"zone":"rect",n);}));
