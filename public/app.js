@@ -478,6 +478,27 @@ if($("gq")){const items=[...document.querySelectorAll("#gl .gi")];
     items.forEach(el=>{const on=!q||(el.dataset.k+el.textContent).replace(/\s/g,"").includes(q);el.hidden=!on;if(on)n++;});
     $("gnone").hidden=n>0;});}
 
+/* ===== 거꾸로 일정 계산기 (이사 날짜 기준) ===== */
+if($("schCalc")){(function(){
+const K=["schMove","schClean","schFix","schWork","schNotice","schLead","schWeekend"];const sv=store.get("ic_sched",{});
+K.forEach(k=>{const e=$(k);if(sv[k]!=null){if(e.type==="checkbox")e.checked=!!sv[k];else e.value=sv[k];}e.addEventListener("input",run);e.addEventListener("change",run);});
+const D=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const wk=["일","월","화","수","목","금","토"];
+const f=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} (${wk[d.getDay()]})`;
+const n=k=>{const v=Math.round(+$(k).value);return isFinite(v)&&v>0?Math.min(v,999):0;};
+function backWork(end,days,skip){let d=new Date(end),c=0;while(c<days){d=add(d,-1);if(skip&&(d.getDay()===0||d.getDay()===6))continue;c++;}return d;}
+function run(){const o={};K.forEach(k=>{const e=$(k);o[k]=e.type==="checkbox"?e.checked:e.value;});store.set("ic_sched",o);
+  const out=$("schOut"),w=$("schWarn");if(!$("schMove").value){out.innerHTML='<li class="muted">이사 날짜를 먼저 넣어 주세요.</li>';w.textContent="";return;}
+  const move=D($("schMove").value),clean=add(move,-n("schClean")),fix=add(clean,-n("schFix")),work=backWork(fix,n("schWork"),$("schWeekend").checked),notice=add(work,-n("schNotice")),order=add(work,-n("schLead"));
+  const first=notice<order?notice:order;
+  const rows=[[first,"늦어도 이 날까지 업체 계약·실측",""],[order,"제작 자재 주문 마감",n("schLead")?`공사 시작일에 맞춰 ${n("schLead")}일 전`:"기간 미입력"],[notice,"관리사무소 신고·동의 시작",n("schNotice")?"":"기간 미입력"],[work,"공사 시작",n("schWork")?`${$("schWeekend").checked?"평일 ":""}${n("schWork")}일 공사`:"기간 미입력"],[fix,"공사 끝 · 하자 점검 시작",n("schFix")?"":"보수 여유 없음"],[clean,"입주 청소",n("schClean")?"":"기간 미입력"],[move,"이사",""]];
+  rows.forEach((r,i)=>r.push(i));rows.sort((a,b)=>a[0]-b[0]||a[3]-b[3]);
+  out.innerHTML=rows.map(r=>`<li><b>${f(r[0])}</b> ${r[1]}${r[2]?` <span class="muted">· ${r[2]}</span>`:""}</li>`).join("");
+  const today=new Date();today.setHours(0,0,0,0);
+  w.textContent=first<today?`계약·실측 날짜(${f(first)})가 이미 지났어요. 기간을 줄일 수 있는지 업체와 상의하거나 이사 날짜를 다시 보세요.`:!n("schFix")?"하자 보수할 날이 0일이면, 고칠 게 생겼을 때 짐이 들어온 뒤에 고쳐야 해요.":"";}
+run();})();}
+
 
 /* ===== 배치 도면 (/plan/) ===== */
 if($("plCv")){(function(){

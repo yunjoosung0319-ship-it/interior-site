@@ -27,9 +27,24 @@
 <li>그 앞에 <b>관리사무소 신고·입주민 동의</b>와 <b>자재 주문</b> 기간을 둡니다.</li>
 </ol>
 <p>이렇게 적으면 언제까지 업체를 정하고 계약해야 하는지가 보입니다. 공사 기간은 업체와 집 상태마다 다르니, 업체에게 공정표를 받아 이 순서에 그대로 넣으세요.</p>
+<div class="card" id="schCalc" style="margin:16px 0">
+<h3 style="margin:0 0 4px">거꾸로 일정 계산기</h3>
+<p class="hint" style="margin:0 0 10px">이사 날짜와, 업체·관리사무소에 물어본 기간(일)을 넣으면 각 단계를 언제 시작해야 하는지 날짜로 보여 줍니다. 모르는 칸은 비워 두면 0일로 계산해요. 입력값은 이 기기에만 저장됩니다.</p>
+<div class="grid">
+<div style="grid-column:1/-1"><label for="schMove">이사 날짜</label><input id="schMove" type="date"></div>
+<div><label for="schClean">입주 청소 (일)</label><input id="schClean" type="number" inputmode="numeric" min="0" placeholder="업체에 확인"></div>
+<div><label for="schFix">하자 점검·보수 (일)</label><input id="schFix" type="number" inputmode="numeric" min="0" placeholder="여유 기간"></div>
+<div><label for="schWork">공사 기간 (일)</label><input id="schWork" type="number" inputmode="numeric" min="0" placeholder="업체 공정표"></div>
+<div><label for="schNotice">관리사무소 신고·동의 (일)</label><input id="schNotice" type="number" inputmode="numeric" min="0" placeholder="관리사무소에 확인"></div>
+<div style="grid-column:1/-1"><label for="schLead">가장 오래 걸리는 제작 자재 (일, <a class="term" href="/words/#w16" title="업체가 현장에 와서 치수를 재는 것. 샷시·가구처럼 맞춤 제작하는 공정에 필요합니다.">실측</a>~납품)</label><input id="schLead" type="number" inputmode="numeric" min="0" placeholder="예: 샷시·주방 가구 제작 기간을 업체에 물어 적기"></div>
+<div style="grid-column:1/-1"><label><input type="checkbox" id="schWeekend"> 주말에는 공사하지 않음 (공사 기간을 평일로 계산)</label></div>
+</div>
+<ol id="schOut" class="schout" style="margin:12px 0 0;padding-left:20px"></ol>
+<p class="hint" id="schWarn" style="margin:8px 0 0"></p>
+</div>
 <h2>2. 주문이 오래 걸리는 것부터 정하기</h2>
 <ul>
-<li><b><a class="term" href="/words/#w13" title="창틀과 유리를 합친 창 전체. 인테리어 견적에서 비중이 큰 공정입니다.">샷시</a>(창호)</b>, <b>주방 가구</b>, <b>맞춤 붙박이장</b>, <b>중문</b>처럼 <a class="term" href="/words/#w16" title="업체가 현장에 와서 치수를 재는 것. 샷시·가구처럼 맞춤 제작하는 공정에 필요합니다.">실측</a> 후 제작하는 것은 주문부터 설치까지 시간이 걸립니다. 업체에 제작·납품 기간을 물어 일정표에 따로 적어 달라고 하세요.</li>
+<li><b><a class="term" href="/words/#w13" title="창틀과 유리를 합친 창 전체. 인테리어 견적에서 비중이 큰 공정입니다.">샷시</a>(창호)</b>, <b>주방 가구</b>, <b>맞춤 붙박이장</b>, <b>중문</b>처럼 실측 후 제작하는 것은 주문부터 설치까지 시간이 걸립니다. 업체에 제작·납품 기간을 물어 일정표에 따로 적어 달라고 하세요.</li>
 <li>수입 타일, 특정 조명처럼 재고가 없으면 기다려야 하는 자재는 대체품을 미리 정해 두면 일정이 덜 흔들립니다.</li>
 <li>직접 사는 자재(사급)는 <b>언제까지 현장에 와야 하는지</b> 업체와 날짜를 맞춰 두세요.</li>
 </ul>
