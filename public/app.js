@@ -516,9 +516,9 @@ const WIN=(x,w,D)=>({type:"window",name:"",x:x+w/2,y:D-7.5,w,d:15,h:""});
 const DOOR=(x,y,rot,w)=>({type:"door",name:"",x:x+(w||90)/2,y:y+(w||90)/2,w:w||90,d:w||90,h:"",rot});
 const TPL={
  room:{room:{w:330,d:360},items:[F("침대",90,10,150,200,""),F("협탁",40,10,45,40,50),F("협탁",245,10,45,40,50),F("옷장",0,300,240,60,230),DOOR(240,270,0)]},
- one:{room:{w:360,d:620},items:[Z("욕실",0,0,150,220),Z("현관",150,0,210,100),Z("주방",150,100,210,120),Z("방",0,220,360,400),F("싱크대",300,100,60,120,85),F("냉장고",300,220,60,65,170),F("옷장",300,285,60,100,200),F("침대",0,420,110,200),F("책상",250,560,110,60,72),WIN(60,240,620),DOOR(210,0,2)]},
- two:{room:{w:860,d:540},items:[Z("욕실",0,0,190,240),Z("주방",190,0,340,240),Z("현관",530,0,140,240),Z("다용도실",670,0,190,240),Z("큰방",0,240,330,300),Z("거실",330,240,280,300),Z("작은방",610,240,250,300),WIN(45,240,540),WIN(370,200,540),WIN(635,200,540),DOOR(555,0,2)]},
- villa:{room:{w:960,d:660},items:[Z("작은방2",0,0,270,340),Z("욕실",270,0,170,230),Z("복도",270,230,170,110),Z("주방",440,0,360,340),Z("현관",800,0,160,200),Z("다용도실",800,200,160,140),Z("안방",0,340,340,320),Z("거실",340,340,340,320),Z("작은방1",680,340,280,320),WIN(50,240,660),WIN(380,260,660),WIN(710,220,660),DOOR(835,0,2)]},
+ one:{room:{w:360,d:620},items:[Z("욕실",0,0,150,220),Z("현관",150,0,210,100),Z("주방",150,100,210,120),Z("방",0,220,360,400),F("싱크대",300,100,60,120,85),F("냉장고",300,220,60,65,170),F("옷장",300,285,60,100,200),F("침대",0,420,110,200),F("책상",250,560,110,60,72),WIN(60,240,620),DOOR(210,0,2),DOOR(150,145,1,75)]},
+ two:{room:{w:860,d:540},items:[Z("욕실",0,0,190,240),Z("주방",190,0,340,240),Z("현관",530,0,140,240),Z("다용도실",670,0,190,240),Z("큰방",0,240,330,300),Z("거실",330,240,280,300),Z("작은방",610,240,250,300),WIN(45,240,540),WIN(370,200,540),WIN(635,200,540),DOOR(555,0,2),DOOR(200,240,2),DOOR(760,240,2),DOOR(190,140,1,75)]},
+ villa:{room:{w:960,d:660},items:[Z("작은방2",0,0,270,340),Z("욕실",270,0,170,230),Z("복도",270,230,170,110),Z("주방",440,0,360,340),Z("현관",800,0,160,200),Z("다용도실",800,200,160,140),Z("안방",0,340,340,320),Z("거실",340,340,340,320),Z("작은방1",680,340,280,320),WIN(50,240,660),WIN(380,260,660),WIN(710,220,660),DOOR(835,0,2),DOOR(250,340,2),DOOR(270,250,1),DOOR(350,155,0,75),DOOR(690,340,2)]},
  a59:{room:{w:900,d:680},items:[Z("침실3",0,0,260,250),Z("복도",0,250,260,110),Z("침실2",0,360,260,320),Z("주방·식당",260,0,360,310),Z("거실",260,310,360,370),Z("현관",620,0,140,210),Z("욕실",760,0,140,210),Z("드레스룸",620,210,280,110),Z("안방",620,320,280,360),F("싱크대",560,60,60,220,85),F("식탁",380,170,120,80,72),F("소파",270,465,90,200,80),F("침대",685,450,150,200),WIN(30,200,680),WIN(290,300,680),WIN(660,200,680),DOOR(645,0,2),DOOR(150,160,0),DOOR(150,360,2),DOOR(630,320,2),DOOR(780,135,0,75)]},
  a84:{room:{w:1230,d:690},items:[Z("팬트리",0,0,170,250),Z("욕실",170,0,210,250),Z("현관",380,0,140,250),Z("복도",0,250,520,110),Z("침실3",0,360,260,330),Z("침실2",260,360,260,330),Z("주방·식당",520,0,380,330),Z("거실",520,330,380,360),Z("드레스룸",900,0,170,330),Z("욕실2",1070,0,160,330),Z("안방",900,330,330,360),F("싱크대",840,60,60,240,85),F("식탁",640,180,140,80,72),F("소파",530,470,90,220,80),F("침대",1020,525,200,150),WIN(30,200,690),WIN(290,200,690),WIN(550,320,690),WIN(945,240,690),DOOR(405,0,2),DOOR(150,360,2),DOOR(400,360,2),DOOR(910,330,2),DOOR(280,170,0,80)]}
 };
@@ -638,6 +638,15 @@ $("plSaved").addEventListener("click",e=>{const l=e.target.closest("[data-load]"
   if(l){const i=+l.dataset.load;if(S.items.length&&loadArm!=="ld"+i){loadArm="ld"+i;m.textContent=`지금 도면이 "${saved[i].name}"(으)로 바뀌어요. 한 번 더 누르면 불러옵니다. (되돌리기 가능)`;return;}
     loadArm=null;push();S=JSON.parse(JSON.stringify(saved[i].plan));sel=null;$("plSaveName").value=saved[i].name;m.textContent=`"${saved[i].name}"을(를) 불러왔어요.`;render();}});
 savedUI();
+// 공유 링크: 도면을 주소(#p=…)에 담음. 서버로 보내지 않음
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify({r:[o.room.w,o.room.d],p:o.pen==="pen"?1:0,i:o.items.map(i=>[i.type[0],i.name,i.w,i.d,i.h||0,i.x,i.y,i.rot||0])}))));
+const T={r:"rect",c:"circle",z:"zone",d:"door",w:"window"};
+function dec(t){const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||!Array.isArray(o.r)||!Array.isArray(o.i))throw 0;
+  return{room:{w:clamp(+o.r[0]||600,50,10000),d:clamp(+o.r[1]||450,50,10000)},pen:o.p?"pen":"pencil",items:o.i.slice(0,300).map(a=>({id:uid(),type:T[a[0]]||"rect",name:String(a[1]||"").slice(0,24),w:+a[2]||10,d:+a[3]||10,h:+a[4]||"",x:+a[5]||0,y:+a[6]||0,rot:(+a[7]||0)%8}))};}
+$("plShare").onclick=()=>{const u=location.origin+location.pathname+"#p="+enc(S);const m=$("plSavedMsg");
+  const show=()=>{$("plShareUrl").hidden=false;$("plShareUrl").value=u;$("plShareUrl").select();m.textContent="아래 링크를 복사해 보내 주세요.";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>{m.textContent="공유 링크를 복사했어요. 받은 사람이 열면 이 도면이 그대로 보여요.";},show);else show();};
+if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=o;sel=null;$("plSavedMsg").textContent="공유받은 도면을 열었어요. 내 도면은 되돌리기로 돌아갈 수 있어요.";history.replaceState(null,"",location.pathname);}catch(e){$("plSavedMsg").textContent="공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.";}}
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
   if(s&&s.type!=="zone"&&!s.name){push();s.name=n;render();}else add(b.dataset.z?"zone":"rect",n);}));
