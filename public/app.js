@@ -558,8 +558,8 @@ function door(x,y,w,h,rot,r){cx.save();cx.translate(x+w/2,y+h/2);const q=rot%4,m
 // 창문이 벽에 붙어 있으면 벽선 위(벽 두께 안)에 걸쳐 그림
 const x0w=it=>ox+(it.x-it.w/2)*scale,y0w=it=>oy+(it.y-it.d/2)*scale;
 const cm=v=>v>=100&&v%100===0?`${v/100}m`:`${v}`;
-function layout(){const cw=wrap.clientWidth;PAD=cw<480?36:46;const W=S.room.w,D=S.room.d;
-  scale=Math.min((cw-PAD*2)/W,(Math.min(innerHeight*0.62,640)-PAD*2)/D);scale=Math.max(scale,0.05);
+function layout(){const cw=layout.exp?Math.max(wrap.clientWidth,1000):wrap.clientWidth;PAD=cw<480?36:46;const W=S.room.w,D=S.room.d;
+  scale=Math.min((cw-PAD*2)/W,((layout.exp?900:Math.min(innerHeight*0.62,640))-PAD*2)/D);scale=Math.max(scale,0.05);
   const ch=Math.round(D*scale+PAD*2+(layout.exp?30:0));const dpr=layout.exp?Math.max(2,devicePixelRatio||1):(devicePixelRatio||1);
   cv.style.width=cw+"px";cv.style.height=ch+"px";cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
   ox=(cw-W*scale)/2;oy=PAD;}
@@ -573,9 +573,14 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
   dimH(ox,ox+W,oy-22,`${S.room.w} cm`,r0);dimV(ox-22,oy,oy+D,`${S.room.d} cm`,r0);
   for(const it of S.items){const r=rng(it.id),x=ox+(it.x-it.w/2)*scale,y=oy+(it.y-it.d/2)*scale,w=it.w*scale,h=it.d*scale;
     if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();{const nm=it.name||"구역",fs=fitSize(nm,15,w-10);text(nm,x+5,y+12,fs,null,"left");const dm=`${it.w}×${it.d}`,ds=fitSize(dm,11,w-10);if(h>40&&ds>=9&&cx.measureText(dm).width<=w-8)text(dm,x+5,y+12+fs/2+9,ds,"#8a847c","left");}continue;}
-    if(it.type==="void"){const k3=ink();cx.fillStyle=S.pen==="pen"?"#e9e4da":"#ebe6dc";cx.fillRect(x,y,w,h);cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.globalAlpha=.35;
-      for(let t=-h;t<w;t+=7)line(x+t,y+h,x+t+h,y,r,{c:k3.c,w:.7,pass:1,j:.4});cx.restore();rect(x,y,w,h,r,{c:k3.c,w:k3.w*2.2,pass:k3.pass,j:k3.j});
-      if(w>40&&h>20)text("벽 밖",x+w/2,y+h/2,fitSize("벽 밖",13,w-8),"#7a746b");continue;}
+    if(it.type==="void"){const k3=ink(),R=S.room,e=.5,bg=S.pen==="pen"?"#fffdf8":"#fbf8f1",P=9;
+      const tL=it.x-it.w/2<=e,tR=it.x+it.w/2>=R.w-e,tT=it.y-it.d/2<=e,tB=it.y+it.d/2>=R.d-e;
+      // 방 바깥이므로 바깥벽 선까지 지우고(배경색), 방 쪽으로 닿는 변만 굵은 벽으로 그림
+      cx.fillStyle=bg;cx.fillRect(x-(tL?P:0),y-(tT?P:0),w+(tL?P:0)+(tR?P:0),h+(tT?P:0)+(tB?P:0));
+      const st3={c:k3.c,w:k3.w*2.2,pass:k3.pass,j:k3.j};
+      if(!tL)line(x,y,x,y+h,r,st3);if(!tR)line(x+w,y,x+w,y+h,r,st3);if(!tT)line(x,y,x+w,y,r,st3);if(!tB)line(x,y+h,x+w,y+h,r,st3);
+      if(!(tL||tR||tT||tB)){cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.globalAlpha=.3;for(let t=-h;t<w;t+=7)line(x+t,y+h,x+t+h,y,r,{c:k3.c,w:.7,pass:1,j:.4});cx.restore();}
+      if(w>40&&h>20)text(tL||tR||tT||tB?"(방 밖)":"기둥·벽",x+w/2,y+h/2,fitSize("(방 밖)",13,w-8),"#9a948b");continue;}
     if(it.type==="door"){door(x,y,w,h,it.rot||0,r);continue;}
     if(it.type==="window"){const k2=ink(),R=S.room,e=.5;let x=x0w(it),y=y0w(it);
       if(it.d<=it.w){if(it.y+it.d/2>=R.d-e)y+=h/2;else if(it.y-it.d/2<=e)y-=h/2;}else{if(it.x+it.w/2>=R.w-e)x+=w/2;else if(it.x-it.w/2<=e)x-=w/2;}cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect(x,y,w,h);const hz=w>=h;
