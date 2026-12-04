@@ -20,6 +20,8 @@
   <h1 style="font-size:22px;margin:0 0 4px">아파트 인테리어 비용 계산기</h1>
   <p class="hint">평수와 공사 범위를 고르면 대략적인 범위를 보여 줍니다. 실제 견적은 현장 상태, 지역, 자재에 따라 달라집니다.</p>
   <div class="grid">
+    <div><label for="htype">집 형태</label>
+      <select id="htype"><option value="apt" selected>아파트</option><option value="villa">빌라·다세대</option><option value="house">단독주택</option></select></div>
     <div><label for="py">공급 평수</label><input id="py" type="number" inputmode="decimal" value="32" min="5" max="100"></div>
     <div><label for="grade">마감 등급</label>
       <select id="grade">

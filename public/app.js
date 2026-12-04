@@ -228,6 +228,9 @@ const PRESETS=[
 $("presets").innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip" data-p="${i}">${p[0]}</button>`).join("");
 $("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const on=PRESETS[+b.dataset.p][1];
   document.querySelectorAll("#scope input").forEach(i=>i.checked=on.includes(i.value));cost();});
+const HNOTE={
+ villa:`<div class="note" style="margin:10px 0 0"><b>빌라·다세대라면 확인할 것</b> · 위 범위는 아파트 공개 자료 기준이라 빌라 금액은 따로 나와 있지 않아요. 견적을 받을 때 이 항목이 들어가는지 물어보세요.<ul style="margin:6px 0 0;padding-left:18px"><li>엘리베이터가 없으면 자재·폐기물을 계단으로 나르는 비용(양중비)</li><li>오래된 건물은 배관·전기 교체가 필요한지</li><li>외벽 쪽 단열·결로, 샷시 상태</li><li>관리사무소가 없으면 공사 안내·이웃 동의를 누가 받는지</li><li>주차와 자재 차량을 댈 곳</li></ul></div>`,
+ house:`<div class="note" style="margin:10px 0 0"><b>단독주택이라면 확인할 것</b> · 위 범위는 아파트 공개 자료 기준이고, 주택은 집마다 차이가 커서 이 계산으로는 맞추기 어려워요. 실내 공사 외에 아래가 따로 들 수 있습니다.<ul style="margin:6px 0 0;padding-left:18px"><li>지붕·외벽·방수 상태 점검과 보수</li><li>단열(외벽·지붕·바닥)과 창호 전체 교체</li><li>보일러·배관·전기 인입선 교체</li><li>구조 변경이 있으면 건축 신고·허가 여부</li></ul></div>`};
 function cost(){
   const py=Math.max(0,+$("py").value||0),g=+$("grade").value,a=+$("age").value,baths=Math.max(0,+$("baths").value||0);
   const [lo,hi]=PER_PY[g],m=AGE_MULT[a];
@@ -249,6 +252,7 @@ function cost(){
     <div class="tbl"><table><tr><th>공정</th><th>예상 범위</th><th style="width:28%"></th></tr>
     ${rows.map(r=>`<tr><td>${r[0]}</td><td style="white-space:nowrap">${rng(r[1],r[2])}</td><td><div class="bar"><span class="b" style="width:${Math.max(3,r[2]/max*100)}%"></span></div></td></tr>`).join("")}
     </table></div>
+    ${HNOTE[$("htype").value]||""}
     <p class="muted" style="font-size:13px;margin:10px 0 0">기준: ${PRICE_DATE} 공개 자료 기준 참고 범위. 공정별 금액은 전체 비용을 일반적인 비중으로 나눈 값입니다.</p>
     <div class="row"><button class="btn" id="costShare" type="button">결과 링크 복사</button><button class="btn ghost" type="button" onclick="window.print()">인쇄·PDF 저장</button></div>`
     :`<div class="muted">공사 범위를 하나 이상 고르세요.</div>`;
@@ -257,10 +261,10 @@ function cost(){
   $("partNote").style.display=on.length<SCOPE.length-1?"block":"none";
 }
 (function(){const q=new URLSearchParams(location.search);if(!q.has("py"))return;
-  [["py","py"],["g","grade"],["a","age"],["b","baths"]].forEach(([k,id])=>{if(q.has(k))$(id).value=q.get(k);});
+  [["py","py"],["g","grade"],["a","age"],["b","baths"],["h","htype"]].forEach(([k,id])=>{if(q.has(k))$(id).value=q.get(k);});
   if(q.has("s")){const on=q.get("s").split(".");document.querySelectorAll("#scope input").forEach(i=>i.checked=on.includes(i.value));}
   if(q.has("x")){const on=q.get("x").split(".");document.querySelectorAll("#extras input").forEach(i=>i.checked=on.includes(i.value));}})();
-function shareUrl(){const q=new URLSearchParams({py:$("py").value,g:$("grade").value,a:$("age").value,b:$("baths").value,
+function shareUrl(){const q=new URLSearchParams({h:$("htype").value,py:$("py").value,g:$("grade").value,a:$("age").value,b:$("baths").value,
   s:[...document.querySelectorAll("#scope input:checked")].map(i=>i.value).join("."),x:[...document.querySelectorAll("#extras input:checked")].map(i=>i.value).join(".")});
   return location.origin+location.pathname+"?"+q;}
 document.addEventListener("click",e=>{if(e.target.id!=="costShare")return;const u=shareUrl(),b=e.target;
