@@ -574,7 +574,7 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
   rect(ox,oy,W,D,r0,{c:k.c,w:k.w*2.2,pass:k.pass,j:k.j});
   dimH(ox,ox+W,oy-22,`${S.room.w} cm`,r0);dimV(ox-22,oy,oy+D,`${S.room.d} cm`,r0);
   for(const it of S.items){const r=rng(it.id),x=ox+(it.x-it.w/2)*scale,y=oy+(it.y-it.d/2)*scale,w=it.w*scale,h=it.d*scale;
-    if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();{const nm=it.name||"구역",fs=fitSize(nm,15,w-10);text(nm,x+5,y+12,fs,null,"left");const dm=`${it.w}×${it.d}`,ds=fitSize(dm,11,w-10);if(h>40&&ds>=9&&cx.measureText(dm).width<=w-8)text(dm,x+5,y+12+fs/2+9,ds,"#8a847c","left");}continue;}
+    if(it.type==="zone"){cx.save();cx.setLineDash([6,5]);rect(x,y,w,h,r,{c:k.c,w:k.w,pass:1,j:k.j*.6});cx.restore();{const nm=it.name||"구역",fs=fitSize(nm,15,w-10);text(nm,x+5,y+12,fs,null,"left");let dm=`${it.w}×${it.d} · ${fa(m2(it.w,it.d))}㎡`,ds=fitSize(dm,11,w-10);if(cx.measureText(dm).width>w-8){dm=`${it.w}×${it.d}`;ds=fitSize(dm,11,w-10);}if(h>40&&ds>=9&&cx.measureText(dm).width<=w-8)text(dm,x+5,y+12+fs/2+9,ds,"#8a847c","left");}continue;}
     if(it.type==="void"){const k3=ink(),R=S.room,e=.5,bg=S.pen==="pen"?"#fffdf8":"#fbf8f1",P=9;
       const tL=it.x-it.w/2<=e,tR=it.x+it.w/2>=R.w-e,tT=it.y-it.d/2<=e,tB=it.y+it.d/2>=R.d-e;
       // 방 바깥이므로 바깥벽 선까지 지우고(배경색), 방 쪽으로 닿는 변만 굵은 벽으로 그림
@@ -606,7 +606,7 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
       if(dir==="T"){cx.moveTo(cxM,y-px);cx.lineTo(cxM,y);cx.stroke();text(`${g}`,cxM+14,y-px/2,12,col);}
       if(dir==="B"){const yb=y+s.d*scale;cx.moveTo(cxM,yb);cx.lineTo(cxM,yb+px);cx.stroke();text(`${g}`,cxM+14,yb+px/2,12,col);}}
     cx.restore();}
-  if(exp){text(`배치도 · 방 ${S.room.w}×${S.room.d} cm`,ox,oy+D+30,16,null,"left");text("interior.yoonjoosung.com · 단위 cm · 참고용 배치",ox,oy+D+50,12,"#8a847c","left");}
+  if(exp){text(`배치도 · ${S.room.w}×${S.room.d} cm · 바닥 ${areaTxt()}`,ox,oy+D+30,16,null,"left");text("interior.yoonjoosung.com · 단위 cm · 참고용 배치",ox,oy+D+50,12,"#8a847c","left");}
 }
 function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
   if(s){$("plName").value=s.name||"";$("plW").value=s.w;$("plD").value=s.d;$("plH").value=s.h||"";$("plH").disabled=s.type==="zone";
@@ -615,7 +615,10 @@ function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
   document.querySelectorAll("input[name=plPen]").forEach(i=>i.checked=i.value===S.pen);
   $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
   $("plUndo").disabled=!hist.length;}
-function render(){draw();panel();save();}
+const PY=400/121,m2=(w,d)=>w*d/1e4,fa=v=>v.toFixed(1);
+function roomArea(){let a=m2(S.room.w,S.room.d);S.items.forEach(i=>{if(i.type!=="void")return;const l=Math.max(0,i.x-i.w/2),r=Math.min(S.room.w,i.x+i.w/2),t=Math.max(0,i.y-i.d/2),b=Math.min(S.room.d,i.y+i.d/2);if(r>l&&b>t)a-=m2(r-l,b-t);});return a;}
+function areaTxt(){const a=roomArea();return `${fa(a)}㎡ (약 ${fa(a/PY)}평)`;}
+function render(){draw();panel();save();const e=$("plArea");if(e)e.textContent=`바닥 면적 ${areaTxt()} · 벽 두께 빼고 안쪽 치수로 계산`;}
 function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:type==="void"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:type==="void"?150:60;
   const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(S.room.w/2,w/2,S.room.w-w/2)),y:snap(clamp(S.room.d/2,d/2,S.room.d-d/2))};
   if(type==="void"){it.x=S.room.w-w/2;it.y=d/2;it.h="";}else if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
