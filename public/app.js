@@ -657,6 +657,11 @@ $("plShape").addEventListener("change",()=>{const s=cur();if(!s)return;push();s.
 document.querySelectorAll("input[name=plPen]").forEach(i=>i.addEventListener("change",()=>{S.pen=i.value;render();}));
 $("plAddR").onclick=()=>add("rect");$("plAddC").onclick=()=>add("circle");$("plAddZ").onclick=()=>add("zone");$("plAddDoor").onclick=()=>add("door","");$("plAddWin").onclick=()=>add("window","");$("plAddVoid").onclick=()=>add("void","");
 $("plRot").onclick=()=>{const s=cur();if(!s)return;push();if(s.type==="door")s.rot=((s.rot||0)+1)%8;else{[s.w,s.d]=[s.d,s.w];fit(s);}render();};
+$("plSnap").onclick=()=>{const s=cur();if(!s||s.type==="zone")return;const obs=S.items.filter(o=>o!==s&&o.type!=="zone"&&o.type!=="window"&&o.type!=="door");
+  const sl=s.x-s.w/2,sr=s.x+s.w/2,st=s.y-s.d/2,sb=s.y+s.d/2,ovY=o=>o.y-o.d/2<sb&&o.y+o.d/2>st,ovX=o=>o.x-o.w/2<sr&&o.x+o.w/2>sl;
+  const c=[["x",-Math.min(sl,...obs.filter(o=>ovY(o)&&o.x+o.w/2<=sl).map(o=>sl-(o.x+o.w/2)))],["x",Math.min(S.room.w-sr,...obs.filter(o=>ovY(o)&&o.x-o.w/2>=sr).map(o=>(o.x-o.w/2)-sr))],
+    ["y",-Math.min(st,...obs.filter(o=>ovX(o)&&o.y+o.d/2<=st).map(o=>st-(o.y+o.d/2)))],["y",Math.min(S.room.d-sb,...obs.filter(o=>ovX(o)&&o.y-o.d/2>=sb).map(o=>(o.y-o.d/2)-sb))]].filter(m=>Math.abs(m[1])>0.5);
+  if(!c.length)return;c.sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]));push();s[c[0][0]]+=c[0][1];fit(s);render();};
 $("plDup").onclick=()=>{const s=cur();if(!s)return;push();const c={...s,id:uid()};c.x=clamp(s.x+20,c.w/2,S.room.w-c.w/2);c.y=clamp(s.y+20,c.d/2,S.room.d-c.d/2);S.items.push(c);sel=c.id;render();};
 $("plDel").onclick=()=>{const s=cur();if(!s)return;push();S.items=S.items.filter(i=>i.id!==s.id);sel=null;render();};
 $("plUndo").onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
