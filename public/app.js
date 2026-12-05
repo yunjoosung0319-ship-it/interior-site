@@ -509,13 +509,13 @@ if($("plCv")){(function(){
 const cv=$("plCv"),cx=cv.getContext("2d"),wrap=$("plWrap");
 const DEF={room:{w:600,d:450},pen:"pencil",items:[]};
 let S=store.get("ic_plan",null);if(!S||!S.room)S=JSON.parse(JSON.stringify(DEF));
-let sel=null,hist=[],drag=null,scale=1,ox=0,oy=0,clearArm=false;
+let sel=null,hist=[],fut=[],drag=null,scale=1,ox=0,oy=0,clearArm=false;
 const SNAP=5;let PAD=46;
 const uid=()=>Math.random().toString(36).slice(2,8);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const snap=v=>Math.round(v/SNAP)*SNAP;
 const save=()=>store.set("ic_plan",S);
-const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fut=[];};
 const cur=()=>S.items.find(i=>i.id===sel)||null;
 // 같은 도형은 항상 같은 손떨림이 나오도록 id로 시드
 function rng(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296;};}
@@ -615,7 +615,7 @@ function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
   $("plRW").value=S.room.w;$("plRD").value=S.room.d;
   document.querySelectorAll("input[name=plPen]").forEach(i=>i.checked=i.value===S.pen);
   $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
-  $("plUndo").disabled=!hist.length;}
+  $("plUndo").disabled=!hist.length;$("plRedo").disabled=!fut.length;}
 const PY=400/121,m2=(w,d)=>w*d/1e4,fa=v=>v.toFixed(1);
 function roomArea(){let a=m2(S.room.w,S.room.d);S.items.forEach(i=>{if(i.type!=="void")return;const l=Math.max(0,i.x-i.w/2),r=Math.min(S.room.w,i.x+i.w/2),t=Math.max(0,i.y-i.d/2),b=Math.min(S.room.d,i.y+i.d/2);if(r>l&&b>t)a-=m2(r-l,b-t);});return a;}
 function areaTxt(){const a=roomArea();return `${fa(a)}㎡ (약 ${fa(a/PY)}평)`;}
@@ -633,14 +633,14 @@ function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.item
 const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
 cv.addEventListener("pointerdown",e=>{const[px,py]=pt(e);const c=cur();
   if(c){const hx=ox+(c.x+c.w/2)*scale,hy=oy+(c.y+c.d/2)*scale,R=e.pointerType==="touch"?22:12;
-    if(Math.abs(px-hx)<=R&&Math.abs(py-hy)<=R){push();drag={id:c.id,rs:true,L:c.x-c.w/2,T:c.y-c.d/2,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return;}}
+    if(Math.abs(px-hx)<=R&&Math.abs(py-hy)<=R){{const f=fut;push();fut=f;}drag={id:c.id,rs:true,L:c.x-c.w/2,T:c.y-c.d/2,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return;}}
   const h=hit(px,py);sel=h?h.id:null;
-  if(h){push();drag={id:h.id,dx:(px-ox)/scale-h.x,dy:(py-oy)/scale-h.y,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();}render();});
+  if(h){{const f=fut;push();fut=f;}drag={id:h.id,dx:(px-ox)/scale-h.x,dy:(py-oy)/scale-h.y,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();}render();});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const it=S.items.find(i=>i.id===drag.id);if(!it)return;const[px,py]=pt(e);
   if(drag.rs){const w=clamp(snap((px-ox)/scale-drag.L),10,S.room.w-drag.L),d=clamp(snap((py-oy)/scale-drag.T),10,S.room.d-drag.T);it.w=w;it.d=d;it.x=drag.L+w/2;it.y=drag.T+d/2;drag.moved=true;draw();return;}
   it.x=snap(clamp((px-ox)/scale-drag.dx,it.w/2,S.room.w-it.w/2));it.y=snap(clamp((py-oy)/scale-drag.dy,it.d/2,S.room.d-it.d/2));drag.moved=true;draw();});
 cv.addEventListener("pointermove",e=>{if(drag)return;const c=cur();if(!c){cv.style.cursor="";return;}const[px,py]=pt(e),hx=ox+(c.x+c.w/2)*scale,hy=oy+(c.y+c.d/2)*scale;cv.style.cursor=Math.abs(px-hx)<=12&&Math.abs(py-hy)<=12?"nwse-resize":"";});
-const end=()=>{if(drag){if(!drag.moved)hist.pop();drag=null;render();}};
+const end=()=>{if(drag){if(!drag.moved)hist.pop();else fut=[];drag=null;render();}};
 cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
 // 키보드: 선택한 것 화살표로 5cm씩 이동, Delete로 삭제
 cv.addEventListener("keydown",e=>{const s=cur();if(!s)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -664,7 +664,9 @@ $("plSnap").onclick=()=>{const s=cur();if(!s||s.type==="zone")return;const obs=S
   if(!c.length)return;c.sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]));push();s[c[0][0]]+=c[0][1];fit(s);render();};
 $("plDup").onclick=()=>{const s=cur();if(!s)return;push();const c={...s,id:uid()};c.x=clamp(s.x+20,c.w/2,S.room.w-c.w/2);c.y=clamp(s.y+20,c.d/2,S.room.d-c.d/2);S.items.push(c);sel=c.id;render();};
 $("plDel").onclick=()=>{const s=cur();if(!s)return;push();S.items=S.items.filter(i=>i.id!==s.id);sel=null;render();};
-$("plUndo").onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
+$("plUndo").onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
+$("plRedo").onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());if(!cur())sel=null;render();};
+document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=="z"||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;e.preventDefault();(e.shiftKey?$("plRedo"):$("plUndo")).click();});
 $("plClear").onclick=()=>{if(!clearArm){clearArm=true;$("plClear").textContent="한 번 더 누르면 모두 지워요";setTimeout(()=>{clearArm=false;$("plClear").textContent="새 도면";},3000);return;}
   clearArm=false;$("plClear").textContent="새 도면";push();S.items=[];sel=null;render();};
 let tplArm=null;
