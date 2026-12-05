@@ -687,7 +687,8 @@ $("plShare").onclick=()=>{const u=location.origin+location.pathname+"#p="+enc(S)
 if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=o;sel=null;$("plSavedMsg").textContent="공유받은 도면을 열었어요. 내 도면은 되돌리기로 돌아갈 수 있어요.";history.replaceState(null,"",location.pathname);}catch(e){$("plSavedMsg").textContent="공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.";}}
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
-  if(s&&(s.type==="rect"||s.type==="circle")&&!s.name){push();s.name=n;render();}else add(b.dataset.z?"zone":"rect",n);}));
+  const bw=+b.dataset.w,bd=+b.dataset.d;
+  if(s&&(s.type==="rect"||s.type==="circle")&&!s.name){push();s.name=n;if(bw){s.w=bw;s.d=bd;fit(s);}render();}else{add(b.dataset.z?"zone":"rect",n);if(bw){const t=cur();t.w=bw;t.d=bd;fit(t);render();}}}));
 $("plPng").onclick=()=>{const keep=sel;sel=null;draw(true);cv.toBlob(bl=>{sel=keep;draw();if(!bl)return;const u=URL.createObjectURL(bl),a=document.createElement("a");a.download="plan.png";a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);},"image/png");};
 // A4 인쇄: 내보내기용으로 다시 그린 도면을 이미지로 넣고 인쇄 (가로가 길면 가로 방향 권장)
 $("plPrint").onclick=()=>{const keep=sel;sel=null;draw(true);const url=cv.toDataURL("image/png");sel=keep;draw();
