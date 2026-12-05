@@ -695,6 +695,8 @@ document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click
 $("plPng").onclick=()=>{const keep=sel;sel=null;draw(true);cv.toBlob(bl=>{sel=keep;draw();if(!bl)return;const u=URL.createObjectURL(bl),a=document.createElement("a");a.download="plan.png";a.href=u;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);},"image/png");};
 // A4 인쇄: 내보내기용으로 다시 그린 도면을 이미지로 넣고 인쇄 (가로가 길면 가로 방향 권장)
 $("plPrint").onclick=()=>{const keep=sel;sel=null;draw(true);const url=cv.toDataURL("image/png");sel=keep;draw();
+  const fur=S.items.filter(i=>i.type==="rect"||i.type==="circle"),esc=t=>String(t).replace(/[<&>"]/g,c=>({"<":"&lt;","&":"&amp;",">":"&gt;",'"':"&quot;"})[c]);
+  $("plPrintList").innerHTML=`<p>바닥 면적 ${areaTxt()} · 단위 cm · 참고용 배치</p>`+(fur.length?`<table><thead><tr><th>#</th><th>이름</th><th>가로×세로</th><th>높이</th></tr></thead><tbody>${fur.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name||(i.type==="circle"?"원":"사각형"))}</td><td>${i.w}×${i.d}</td><td>${i.h||"-"}</td></tr>`).join("")}</tbody></table>`:"");
   const img=$("plPrintImg");img.onload=()=>{setTimeout(()=>window.print(),50);};img.src=url;};
 let lastW=0;(window.ResizeObserver?new ResizeObserver(()=>{if(wrap.clientWidth&&wrap.clientWidth!==lastW){lastW=wrap.clientWidth;draw();}}).observe(wrap):addEventListener("resize",()=>draw()));
 (document.fonts&&document.fonts.load?document.fonts.load('16px Gaegu').catch(()=>{}):Promise.resolve()).then(()=>draw());
