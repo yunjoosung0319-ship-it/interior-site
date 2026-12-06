@@ -614,14 +614,14 @@ function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
     $("plShape").value=s.type;$("plRot").textContent=s.type==="door"?"여는 방향 바꾸기":"90° 돌리기";}
   $("plRW").value=S.room.w;$("plRD").value=S.room.d;
   document.querySelectorAll("input[name=plPen]").forEach(i=>i.checked=i.value===S.pen);
-  $("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}">${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
+  const bad=new Set(clashes().items.map(i=>i.id));$("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}"${bad.has(i.id)?' style="border-color:#c0392b;color:#c0392b"':""}>${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
   $("plUndo").disabled=!hist.length;$("plRedo").disabled=!fut.length;}
 const PY=400/121,m2=(w,d)=>w*d/1e4,fa=v=>v.toFixed(1);
 function roomArea(){let a=m2(S.room.w,S.room.d);S.items.forEach(i=>{if(i.type!=="void")return;const l=Math.max(0,i.x-i.w/2),r=Math.min(S.room.w,i.x+i.w/2),t=Math.max(0,i.y-i.d/2),b=Math.min(S.room.d,i.y+i.d/2);if(r>l&&b>t)a-=m2(r-l,b-t);});return a;}
 function areaTxt(){const a=roomArea();return `${fa(a)}㎡ (약 ${fa(a/PY)}평)`;}
 function clashes(){const fur=S.items.filter(i=>i.type==="rect"||i.type==="circle"),drs=S.items.filter(i=>i.type==="door"),hit=(a,b)=>Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2)>2&&Math.min(a.y+a.d/2,b.y+b.d/2)-Math.max(a.y-a.d/2,b.y-b.d/2)>2,nm=i=>i.name||(i.type==="circle"?"원":"사각형");
   const msgs=[],set=new Set();fur.forEach((a,i)=>{fur.slice(i+1).forEach(b=>{if(hit(a,b)){msgs.push(`${nm(a)}·${nm(b)} 겹침`);set.add(a);set.add(b);}});drs.forEach(d=>{if(hit(a,d)){msgs.push(`문 여는 자리에 ${nm(a)}`);set.add(a);}});});return{msgs,items:[...set]};}
-function render(){draw();panel();save();const e=$("plArea");if(e)e.textContent=`바닥 면적 ${areaTxt()} · 벽 두께 빼고 안쪽 치수로 계산`;const c=$("plClash");if(c){const m=clashes().msgs;c.hidden=!m.length;c.textContent=m.length?`빨간 점선 확인: ${m.slice(0,3).join(", ")}${m.length>3?` 외 ${m.length-3}곳`:""}`:"";}}
+function render(){draw();panel();save();const e=$("plArea");if(e)e.textContent=`바닥 면적 ${areaTxt()} · 벽 두께 빼고 안쪽 치수로 계산`;const c=$("plClash");if(c){const m=clashes().msgs;c.hidden=!m.length;c.textContent=m.length?`빨간 점선 확인: ${m.slice(0,3).join(", ")}${m.length>3?` 외 ${m.length-3}곳`:""} (누르면 차례로 선택)`:"";}}
 function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:type==="void"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:type==="void"?150:60;
   const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(S.room.w/2,w/2,S.room.w-w/2)),y:snap(clamp(S.room.d/2,d/2,S.room.d-d/2))};
   if(type==="void"){it.x=S.room.w-w/2;it.y=d/2;it.h="";}else if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
@@ -695,6 +695,8 @@ $("plShare").onclick=()=>{const u=location.origin+location.pathname+"#p="+enc(S)
   const show=()=>{$("plShareUrl").hidden=false;$("plShareUrl").value=u;$("plShareUrl").select();m.textContent="아래 링크를 복사해 보내 주세요.";};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>{m.textContent="공유 링크를 복사했어요. 받은 사람이 열면 이 도면이 그대로 보여요.";},show);else show();};
 if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=o;sel=null;$("plSavedMsg").textContent="공유받은 도면을 열었어요. 내 도면은 되돌리기로 돌아갈 수 있어요.";history.replaceState(null,"",location.pathname);}catch(e){$("plSavedMsg").textContent="공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.";}}
+$("plClash").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("plClash").click();}});
+$("plClash").addEventListener("click",()=>{const c=clashes().items;if(!c.length)return;const i=c.findIndex(x=>x.id===sel);sel=c[(i+1)%c.length].id;render();cv.focus();});
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
   const bw=+b.dataset.w,bd=+b.dataset.d;
