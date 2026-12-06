@@ -25,12 +25,12 @@
     <div><label for="dxAge">건물 연식</label><select id="dxAge"><option value="0">15년 미만</option><option value="1">15~25년</option><option value="2">25년 이상</option></select></div>
     <div><label for="dxBaths">욕실 수</label><input id="dxBaths" type="number" inputmode="numeric" min="0" max="4"></div>
   </div>
-  <h3 class="noprint">① 견적서 붙여 넣기 (선택)</h3>
+  <h2 data-h3 class="noprint">① 견적서 붙여 넣기 (선택)</h2>
   <p class="hint">견적서 내용을 복사해 붙여 넣거나 한 줄에 한 항목씩 적으면(예: "도배 실크 350만", "목공 일식 6,500,000") 공정을 알아서 나눠 아래 표에 채웁니다.</p>
   <textarea id="dxPaste" aria-label="견적서 내용 붙여 넣기" rows="5" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px" placeholder="철거 및 폐기물 2,800,000&#10;샷시 KCC 이중창 1,350만&#10;도배 실크 350만&#10;욕실 2개 덧방 900만"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" id="dxParse" type="button">표에 채우기</button><button class="btn ghost" id="dxClear" type="button">표 비우기</button></div>
   <div id="dxParsed" class="muted" style="font-size:14px;margin-top:6px"></div>
-  <h3>② 공정별 금액 (만원)</h3>
+  <h2 data-h3>② 공정별 금액 (만원)</h2>
   <div class="grid" style="margin-bottom:8px">
     <div><label for="dxVat">견적 금액의 부가세</label><select id="dxVat"><option value="ex">별도 (부가세 빼고 적힘)</option><option value="in">포함 (부가세까지 적힘)</option><option value="unk">모름</option></select></div>
     <div><label for="dxTotal">견적서에 적힌 총액 (만원, 검산용)</label><input id="dxTotal" type="number" inputmode="numeric" placeholder="선택"></div>

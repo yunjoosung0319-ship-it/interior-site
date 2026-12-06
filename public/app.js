@@ -333,7 +333,7 @@ function renderChk(){
   let n=0,t=0,html=`<div class="seg" style="margin:4px 0 6px">`+STAGES.map(([k,l,L])=>{const tot=L.reduce((a,g)=>a+g[1].length,0),dn=L.reduce((a,g,gi)=>a+g[1].filter((_,ii)=>chk[(k==="before"?"":k+"_")+gi+"_"+ii]).length,0);
     return `<label style="${k===stage?"border-color:var(--accent);background:var(--soft)":""}"><input type="radio" name="stg" value="${k}" ${k===stage?"checked":""}> ${l} <span class="muted" style="font-size:13px">${dn}/${tot}</span></label>`}).join("")+`</div>`;
   list.forEach(([grp,items],gi)=>{
-    html+=`<h3>${grp}</h3><ul class="chk">`;
+    html+=`<h2 data-h3>${grp}</h2><ul class="chk">`;
     items.forEach(([q,tip],ii)=>{const id=(sk==="before"?"":sk+"_")+gi+"_"+ii;t++;if(chk[id])n++;
       html+=`<li><input type="checkbox" id="c${id}" data-id="${id}" ${chk[id]?"checked":""}><label for="c${id}" style="margin:0;color:var(--ink);font-size:16px"><b>${q}</b>${tip?`<small>${tip}</small>`:""}</label></li>`;});
     html+="</ul>";

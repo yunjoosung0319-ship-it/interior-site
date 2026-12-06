@@ -1,7 +1,7 @@
 
 :root{
   --bg:#f7f5f1;--card:#fff;--ink:#1f1d1a;--muted:#6b665e;--line:#e4dfd6;
-  --accent:#b4552d;--accent-ink:#fff;--soft:#f3e7df;--ok:#2f7a4a;--warn:#b07a12;--bad:#b4362d;
+  --accent:#b4552d;--accent-ink:#fff;--soft:#f3e7df;--ok:#2f7a4a;--warn:#7a5200;--bad:#b4362d;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#181614;--card:#221f1c;--ink:#f1ece4;--muted:#a59d92;--line:#38332d;
@@ -23,7 +23,7 @@ main{max-width:880px;margin:0 auto;padding:16px}
 section.tab{display:none}section.tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
 h2{font-size:21px;margin:0 0 4px}
-h3{font-size:17px;margin:18px 0 8px}
+h3,h2[data-h3]{font-size:17px;margin:18px 0 8px}
 .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
