@@ -713,5 +713,6 @@ $("plPrint").onclick=()=>{const keep=sel;sel=null;draw(true);const url=cv.toData
   const img=$("plPrintImg");img.onload=()=>{setTimeout(()=>window.print(),50);};img.src=url;};
 let lastW=0;(window.ResizeObserver?new ResizeObserver(()=>{if(wrap.clientWidth&&wrap.clientWidth!==lastW){lastW=wrap.clientWidth;draw();}}).observe(wrap):addEventListener("resize",()=>draw()));
 (document.fonts&&document.fonts.load?document.fonts.load('16px Gaegu').catch(()=>{}):Promise.resolve()).then(()=>draw());
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>draw());
 render();
 })();}
