@@ -695,8 +695,9 @@ function dec(t){const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||!
 $("plShare").onclick=()=>{const u=location.origin+location.pathname+"#p="+enc(S);const m=$("plSavedMsg");
   const show=()=>{$("plShareUrl").hidden=false;$("plShareUrl").value=u;$("plShareUrl").select();m.textContent="아래 링크를 복사해 보내 주세요.";};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>{m.textContent="공유 링크를 복사했어요. 받은 사람이 열면 이 도면이 그대로 보여요.";},show);else show();};
-if(/^#t=\w+$/.test(location.hash)){const t=location.hash.slice(3),b=document.querySelector(`#plTpl .chip[data-t="${t}"]`);history.replaceState(null,"",location.pathname);if(b&&TPL[t]){if(S.items.length)b.click();b.click();$("plTpl").scrollIntoView({block:"start"});}}
-if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=o;sel=null;$("plSavedMsg").textContent="공유받은 도면을 열었어요. 내 도면은 되돌리기로 돌아갈 수 있어요.";history.replaceState(null,"",location.pathname);}catch(e){$("plSavedMsg").textContent="공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.";}}
+function fromHash(){if(/^#t=\w+$/.test(location.hash)){const t=location.hash.slice(3),b=document.querySelector(`#plTpl .chip[data-t="${t}"]`);history.replaceState(null,"",location.pathname);if(b&&TPL[t]){if(S.items.length)b.click();b.click();$("plTpl").scrollIntoView({block:"start"});}}
+if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=o;sel=null;$("plSavedMsg").textContent="공유받은 도면을 열었어요. 내 도면은 되돌리기로 돌아갈 수 있어요.";history.replaceState(null,"",location.pathname);}catch(e){$("plSavedMsg").textContent="공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.";}}}
+fromHash();window.addEventListener("hashchange",()=>{fromHash();render();});
 $("plClash").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("plClash").click();}});
 $("plClash").addEventListener("click",()=>{const c=clashes().items;if(!c.length)return;const i=c.findIndex(x=>x.id===sel);sel=c[(i+1)%c.length].id;render();cv.focus();});
 $("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
