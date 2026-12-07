@@ -614,7 +614,7 @@ function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
     $("plShape").value=s.type;$("plRot").textContent=s.type==="door"?"여는 방향 바꾸기":"90° 돌리기";}
   $("plRW").value=S.room.w;$("plRD").value=S.room.d;
   document.querySelectorAll("input[name=plPen]").forEach(i=>i.checked=i.value===S.pen);
-  const bad=new Set(clashes().items.map(i=>i.id));$("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}"${bad.has(i.id)?' style="border-color:#c0392b;color:#c0392b"':""}>${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
+  const bad=new Set(clashes().items.map(i=>i.id));$("plList").innerHTML=S.items.length?S.items.map(i=>`<button type="button" class="chip${i.id===sel?" on":""}" data-id="${i.id}"${bad.has(i.id)?' style="border-color:var(--bad);color:var(--bad)"':""}>${(i.name||({rect:"사각형",circle:"원",zone:"구역",door:"문",window:"창문",void:"벽 밖"})[i.type]).replace(/[<&]/g,"")} <small>${i.w}×${i.d}</small></button>`).join(""):'<span class="muted">아직 아무것도 없어요. 위에서 추가해 보세요.</span>';
   $("plUndo").disabled=!hist.length;$("plRedo").disabled=!fut.length;}
 const PY=400/121,m2=(w,d)=>w*d/1e4,fa=v=>v.toFixed(1);
 function roomArea(){let a=m2(S.room.w,S.room.d);S.items.forEach(i=>{if(i.type!=="void")return;const l=Math.max(0,i.x-i.w/2),r=Math.min(S.room.w,i.x+i.w/2),t=Math.max(0,i.y-i.d/2),b=Math.min(S.room.d,i.y+i.d/2);if(r>l&&b>t)a-=m2(r-l,b-t);});return a;}
