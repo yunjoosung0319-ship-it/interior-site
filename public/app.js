@@ -655,7 +655,7 @@ let editing=false;const beginEdit=()=>{if(!editing){push();editing=true;}};
   if(k==="plName")s.name=$(k).value.slice(0,24);else{const v=num($(k).value,1,5000);if(k==="plH"){s.h=$(k).value===""?"":(v||s.h);}else if(v){s[k==="plW"?"w":"d"]=v;fit(s);}}
   draw();save();$("plList").querySelector(`[data-id="${s.id}"]`)&&panel();});});
 $("plShape").addEventListener("change",()=>{const s=cur();if(!s)return;push();s.type=$("plShape").value;if(s.type==="zone")s.h=0;if(s.type==="door"&&s.rot==null)s.rot=0;render();});
-["plRW","plRD"].forEach(k=>$(k).addEventListener("change",()=>{const v=num($(k).value,50,10000);if(!v){panel();return;}push();S.room[k==="plRW"?"w":"d"]=v;S.items.forEach(fit);render();}));
+["plRW","plRD"].forEach(k=>$(k).addEventListener("change",()=>{let r=+$(k).value;if(r>0&&r<30)r=Math.round(r*100);const v=num(r,50,10000);if(!v){panel();return;}push();S.room[k==="plRW"?"w":"d"]=v;S.items.forEach(fit);render();}));
 document.querySelectorAll("input[name=plPen]").forEach(i=>i.addEventListener("change",()=>{S.pen=i.value;render();}));
 $("plAddR").onclick=()=>add("rect");$("plAddC").onclick=()=>add("circle");$("plAddZ").onclick=()=>add("zone");$("plAddDoor").onclick=()=>add("door","");$("plAddWin").onclick=()=>add("window","");$("plAddVoid").onclick=()=>add("void","");
 $("plRot").onclick=()=>{const s=cur();if(!s)return;push();if(s.type==="door")s.rot=((s.rot||0)+1)%8;else{[s.w,s.d]=[s.d,s.w];fit(s);}render();};

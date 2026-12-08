@@ -29,9 +29,10 @@
 </div>
 <div class="card">
   <div class="grid">
-    <div><label for="plRW">방 가로 (cm)</label><input id="plRW" type="number" inputmode="numeric" min="50" step="10"></div>
-    <div><label for="plRD">방 세로 (cm)</label><input id="plRD" type="number" inputmode="numeric" min="50" step="10"></div>
+    <div><label for="plRW">방 가로 (cm)</label><input id="plRW" type="number" inputmode="decimal" min="1" step="any"></div>
+    <div><label for="plRD">방 세로 (cm)</label><input id="plRD" type="number" inputmode="decimal" min="1" step="any"></div>
   </div>
+  <p class="hint" style="margin:6px 0 0">m로 적어도 돼요. 3.6이라고 쓰면 360cm로 바꿔요.</p>
   <p class="hint" id="plArea" style="margin:6px 0 0" aria-live="polite"></p>
   <div class="seg" role="radiogroup" aria-label="선 느낌" style="margin-top:10px">
     <label><input type="radio" name="plPen" value="pencil"> 연필</label>
