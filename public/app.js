@@ -683,6 +683,7 @@ function savedUI(){$("plSaved").innerHTML=saved.length?saved.map((p,i)=>`<span c
 $("plSave").onclick=()=>{const n=($("plSaveName").value.trim()||`도면 ${saved.length+1}`).slice(0,20);const i=saved.findIndex(p=>p.name===n);const rec={name:n,plan:JSON.parse(JSON.stringify(S))};
   if(i>=0)saved[i]=rec;else{if(saved.length>=20){$("plSavedMsg").textContent="20개까지 보관할 수 있어요. 안 쓰는 도면을 ×로 지워 주세요.";return;}saved.push(rec);}
   store.set("ic_plans",saved);$("plSaveName").value="";$("plSavedMsg").textContent=`"${n}" ${i>=0?"덮어써서 ":""}보관했어요.`;savedUI();};
+$("plSaveName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("plSave").click();}});
 $("plSaved").addEventListener("click",e=>{const l=e.target.closest("[data-load]"),r=e.target.closest("[data-rm]");const m=$("plSavedMsg");
   if(r){const i=+r.dataset.rm;if(loadArm!=="rm"+i){loadArm="rm"+i;m.textContent=`"${saved[i].name}"을(를) 지울까요? ×를 한 번 더 누르면 지워요.`;return;}loadArm=null;const n=saved[i].name;saved.splice(i,1);store.set("ic_plans",saved);m.textContent=`"${n}"을(를) 지웠어요.`;savedUI();return;}
   if(l){const i=+l.dataset.load;if(S.items.length&&loadArm!=="ld"+i){loadArm="ld"+i;m.textContent=`지금 도면이 "${saved[i].name}"(으)로 바뀌어요. 한 번 더 누르면 불러옵니다. (되돌리기 가능)`;return;}
