@@ -652,8 +652,9 @@ function num(v,min,max){v=Math.round(+v);return isFinite(v)&&v>0?clamp(v,min,max
 function fit(it){it.w=Math.min(it.w,S.room.w);it.d=Math.min(it.d,S.room.d);it.x=clamp(it.x,it.w/2,S.room.w-it.w/2);it.y=clamp(it.y,it.d/2,S.room.d-it.d/2);}
 let editing=false;const beginEdit=()=>{if(!editing){push();editing=true;}};
 ["plName","plW","plD","plH"].forEach(k=>{$(k).addEventListener("focus",()=>editing=false);$(k).addEventListener("input",()=>{const s=cur();if(!s)return;beginEdit();
-  if(k==="plName")s.name=$(k).value.slice(0,24);else{const v=num($(k).value,1,5000);if(k==="plH"){s.h=$(k).value===""?"":(v||s.h);}else if(v){s[k==="plW"?"w":"d"]=v;fit(s);}}
+  if(k==="plName")s.name=$(k).value.slice(0,24);else{if(/\./.test($(k).value)&&+$(k).value<30)return;const v=num($(k).value,1,5000);if(k==="plH"){s.h=$(k).value===""?"":(v||s.h);}else if(v){s[k==="plW"?"w":"d"]=v;fit(s);}}
   draw();save();$("plList").querySelector(`[data-id="${s.id}"]`)&&panel();});});
+["plW","plD","plH"].forEach(k=>$(k).addEventListener("change",()=>{const s=cur(),r=$(k).value;if(!s||!/\./.test(r)||!(+r>0&&+r<30))return;push();const v=Math.round(+r*100);if(k==="plH")s.h=v;else{s[k==="plW"?"w":"d"]=v;fit(s);}render();}));
 $("plShape").addEventListener("change",()=>{const s=cur();if(!s)return;push();s.type=$("plShape").value;if(s.type==="zone")s.h=0;if(s.type==="door"&&s.rot==null)s.rot=0;render();});
 ["plRW","plRD"].forEach(k=>$(k).addEventListener("change",()=>{let r=+$(k).value;if(r>0&&r<30)r=Math.round(r*100);const v=num(r,50,10000);if(!v){panel();return;}push();S.room[k==="plRW"?"w":"d"]=v;S.items.forEach(fit);render();}));
 document.querySelectorAll("input[name=plPen]").forEach(i=>i.addEventListener("change",()=>{S.pen=i.value;render();}));
