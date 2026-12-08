@@ -667,6 +667,7 @@ $("plSnap").onclick=()=>{const s=cur();if(!s||s.type==="zone")return;const obs=S
   if(!c.length)return;c.sort((a,b)=>Math.abs(a[1])-Math.abs(b[1]));push();s[c[0][0]]+=c[0][1];fit(s);render();};
 $("plDup").onclick=()=>{const s=cur();if(!s)return;push();const c={...s,id:uid()};c.x=clamp(s.x+20,c.w/2,S.room.w-c.w/2);c.y=clamp(s.y+20,c.d/2,S.room.d-c.d/2);S.items.push(c);sel=c.id;render();};
 $("plDel").onclick=()=>{const s=cur();if(!s)return;push();S.items=S.items.filter(i=>i.id!==s.id);sel=null;render();};
+$("plTurn").onclick=()=>{push();const D=S.room.d;S.items.forEach(i=>{const x=i.x;i.x=D-i.y;i.y=x;[i.w,i.d]=[i.d,i.w];if(i.type==="door"){const r=i.rot||0;i.rot=((r%4)+1)%4+(r>=4?4:0);}});S.room={w:S.room.d,d:S.room.w};render();};
 $("plFlip").onclick=()=>{if(!S.items.length)return;push();S.items.forEach(i=>{i.x=S.room.w-i.x;if(i.type==="door"){const r=i.rot||0,b={0:0,1:3,2:2,3:1}[r%4];i.rot=b+(r>=4?0:4);}});render();};
 $("plUndo").onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
 $("plRedo").onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());if(!cur())sel=null;render();};
