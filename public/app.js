@@ -646,8 +646,10 @@ const end=()=>{if(drag){if(!drag.moved)hist.pop();else fut=[];drag=null;render()
 cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
 // 키보드: 선택한 것 화살표로 5cm씩 이동, Delete로 삭제
 cv.addEventListener("keydown",e=>{const s=cur();if(!s)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(m){e.preventDefault();push();s.x=clamp(s.x+m[0]*SNAP,s.w/2,S.room.w-s.w/2);s.y=clamp(s.y+m[1]*SNAP,s.d/2,S.room.d-s.d/2);render();}
+  if(m){e.preventDefault();nudge(m[0],m[1]);}
   if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();$("plDel").click();}});
+function nudge(nx,ny){const s=cur();if(!s)return;const x=clamp(s.x+nx*SNAP,s.w/2,S.room.w-s.w/2),y=clamp(s.y+ny*SNAP,s.d/2,S.room.d-s.d/2);if(x===s.x&&y===s.y)return;push();s.x=x;s.y=y;render();}
+document.querySelectorAll("#plNudge [data-nx]").forEach(b=>b.onclick=()=>nudge(+b.dataset.nx,+b.dataset.ny));
 function num(v,min,max){v=Math.round(+v);return isFinite(v)&&v>0?clamp(v,min,max):null;}
 function fit(it){it.w=Math.min(it.w,S.room.w);it.d=Math.min(it.d,S.room.d);it.x=clamp(it.x,it.w/2,S.room.w-it.w/2);it.y=clamp(it.y,it.d/2,S.room.d-it.d/2);}
 let editing=false;const beginEdit=()=>{if(!editing){push();editing=true;}};
