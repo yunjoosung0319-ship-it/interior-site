@@ -630,7 +630,10 @@ function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type
   else if(type!=="zone"){const others=S.items.filter(i=>i.type!=="zone"),free=(x,y)=>others.every(o=>Math.abs(x-o.x)>=(w+o.w)/2+10||Math.abs(y-o.y)>=(d+o.d)/2+10);
     outer:for(let y=d/2+10;y<=S.room.d-d/2;y+=20)for(let x=w/2+10;x<=S.room.w-w/2;x+=20)if(free(x,y)){it.x=snap(x);it.y=snap(y);break outer;}}
   if(type==="zone"||type==="void")S.items.unshift(it);else S.items.push(it);sel=it.id;render();}
-function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.items].reverse();
+let lock=store.get("ic_plan_lock",true)!==false;const STRUCT={zone:1,void:1,door:1,window:1};
+function lockUI(){const b=$("plLock");b.setAttribute("aria-pressed",lock);b.textContent=`벽·구역 고정 ${lock?"켬":"끔"}`;b.classList.toggle("on",lock);$("plLockTip").hidden=!lock;}
+$("plLock").onclick=()=>{lock=!lock;store.set("ic_plan_lock",lock);lockUI();};lockUI();
+function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.items].reverse().filter(i=>!lock||!STRUCT[i.type]||i.id===sel);
   return order.find(i=>i.type!=="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||order.find(i=>i.type==="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||null;}
 const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
 cv.addEventListener("pointerdown",e=>{const[px,py]=pt(e);const c=cur();
