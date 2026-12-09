@@ -646,9 +646,10 @@ const end=()=>{if(drag){if(!drag.moved)hist.pop();else fut=[];drag=null;render()
 cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
 // 키보드: 선택한 것 화살표로 5cm씩 이동, Delete로 삭제
 cv.addEventListener("keydown",e=>{const s=cur();if(!s)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(m){e.preventDefault();nudge(m[0],m[1]);}
+  if(m){e.preventDefault();nudge(m[0],m[1],true,e.shiftKey?1:SNAP);}
   if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();$("plDel").click();}});
-function nudge(nx,ny,rec=true){const s=cur();if(!s)return;const x=clamp(s.x+nx*SNAP,s.w/2,S.room.w-s.w/2),y=clamp(s.y+ny*SNAP,s.d/2,S.room.d-s.d/2);if(x===s.x&&y===s.y)return;if(rec)push();s.x=x;s.y=y;if(rec)render();else{draw();save();}}
+let fine=false;$("plStep").onclick=()=>{fine=!fine;$("plStep").setAttribute("aria-pressed",fine);$("plStep").classList.toggle("on",fine);$("plStepTxt").textContent=`${fine?1:5}cm씩 옮기기`;};
+function nudge(nx,ny,rec=true,st){const s=cur();if(!s)return;st=st||(fine?1:SNAP);const x=clamp(s.x+nx*st,s.w/2,S.room.w-s.w/2),y=clamp(s.y+ny*st,s.d/2,S.room.d-s.d/2);if(x===s.x&&y===s.y)return;if(rec)push();s.x=x;s.y=y;if(rec)render();else{draw();save();}}
 // 누르고 있으면 계속 이동(한 번 누름 = 되돌리기 한 번), 키보드 Enter·Space는 click으로 한 칸
 let nudgeT=null;const nudgeStop=()=>{if(nudgeT){clearTimeout(nudgeT);clearInterval(nudgeT);nudgeT=null;render();}};
 document.querySelectorAll("#plNudge [data-nx]").forEach(b=>{const nx=+b.dataset.nx,ny=+b.dataset.ny;

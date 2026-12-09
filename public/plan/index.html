@@ -54,7 +54,7 @@
 </div>
 <div class="plgrid">
 <div class="card plcard">
-  <div id="plWrap" class="plwrap"><canvas id="plCv" tabindex="0" aria-label="배치 도면. 도형을 눌러 선택하고 끌어서 옮길 수 있습니다. 선택 후 화살표 키로 5cm씩 움직입니다."></canvas></div>
+  <div id="plWrap" class="plwrap"><canvas id="plCv" tabindex="0" aria-label="배치 도면. 도형을 눌러 선택하고 끌어서 옮길 수 있습니다. 선택 후 화살표 키로 5cm씩, Shift와 함께 누르면 1cm씩 움직입니다."></canvas></div>
   <p class="hint" id="plClash" hidden style="margin:6px 0 0;font-weight:600;color:var(--bad);cursor:pointer" role="button" tabindex="0" title="눌러서 걸리는 가구 차례로 선택" aria-live="polite"></p>
   <p class="hint" style="margin:8px 0 0">도형을 눌러 선택하고 끌어서 옮기세요. 5cm 단위로 맞춰지고, 선택하면 네 방향으로 벽이나 옆 가구까지 거리(통로 폭)가 보이고, 오른쪽 아래 모서리의 네모를 끌면 크기가 바뀌어요.</p>
 </div>
@@ -73,8 +73,8 @@
       <button type="button" class="chip" id="plSnap" title="가장 가까운 벽이나 가구 쪽으로 딱 붙여요">가까운 벽에 붙이기</button><button type="button" class="chip" id="plDup">복제</button>
       <button type="button" class="chip" id="plDel">삭제</button>
     </div>
-    <div class="presets" id="plNudge" style="margin-top:8px;align-items:center"><span class="muted" style="font-size:13px">5cm씩 옮기기 (누르고 있으면 계속)</span>
-      <button type="button" class="chip" data-nx="-1" data-ny="0" aria-label="왼쪽으로 5cm">←</button><button type="button" class="chip" data-nx="1" data-ny="0" aria-label="오른쪽으로 5cm">→</button><button type="button" class="chip" data-nx="0" data-ny="-1" aria-label="위로 5cm">↑</button><button type="button" class="chip" data-nx="0" data-ny="1" aria-label="아래로 5cm">↓</button>
+    <div class="presets" id="plNudge" style="margin-top:8px;align-items:center"><span class="muted" style="font-size:13px" id="plStepTxt" title="버튼을 누르고 있으면 계속 움직여요">5cm씩 옮기기</span>
+      <button type="button" class="chip" data-nx="-1" data-ny="0" aria-label="왼쪽으로 옮기기">←</button><button type="button" class="chip" data-nx="1" data-ny="0" aria-label="오른쪽으로 옮기기">→</button><button type="button" class="chip" data-nx="0" data-ny="-1" aria-label="위로 옮기기">↑</button><button type="button" class="chip" data-nx="0" data-ny="1" aria-label="아래로 옮기기">↓</button><button type="button" class="chip" id="plStep" aria-pressed="false" title="1cm씩 세밀하게 옮기기">1cm</button>
     </div>
   </div>
   <h2 style="margin-top:14px">놓은 것</h2>
