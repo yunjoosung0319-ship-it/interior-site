@@ -133,3 +133,4 @@ a.term{color:inherit;text-decoration:underline dotted var(--accent);text-underli
 @media print{@page{size:A4;margin:12mm}body:has(#plPrintImg[src]) *{visibility:hidden}body:has(#plPrintImg[src]) .plprint,body:has(#plPrintImg[src]) .plprint *{visibility:visible}body:has(#plPrintImg[src]) .plprint{display:block;position:absolute;left:0;top:0;width:100%}.plprint img{width:100%;height:auto;max-height:180mm;object-fit:contain}#plPrintList{font:11pt/1.4 sans-serif;color:#222;margin-top:4mm}#plPrintList p{margin:0 0 2mm}#plPrintList table{border-collapse:collapse;width:100%;font-size:10pt}#plPrintList th,#plPrintList td{border:1px solid #999;padding:1mm 2mm;text-align:left}}
 #plNudge .chip{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:44px}
 .btn.ghost[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+[hidden]{display:none!important}

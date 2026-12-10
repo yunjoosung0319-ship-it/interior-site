@@ -566,7 +566,13 @@ function layout(){const cw=layout.exp?Math.max(wrap.clientWidth,1000):wrap.clien
   scale=Math.min((cw-PAD*2)/W,((layout.exp?900:Math.min(innerHeight*0.62,640))-PAD*2)/D);scale=Math.max(scale,0.05);
   const nf=layout.exp?furList().length:0,ch=Math.round(D*scale+PAD*2+(layout.exp?30+(nf?30+Math.ceil(nf/2)*22:0):0));const dpr=layout.exp?Math.max(2,devicePixelRatio||1):(devicePixelRatio||1);
   cv.style.width=cw+"px";cv.style.height=ch+"px";cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
-  ox=(cw-W*scale)/2;oy=PAD;}
+  ox=(cw-W*scale)/2;oy=PAD;
+  const v=!layout.exp&&view();if(v){scale=Math.max(Math.min((cw-PAD*2)/v.w,(Math.min(innerHeight*0.62,640)-PAD*2)/v.d),0.05);const ch2=Math.round(v.d*scale+PAD*2);
+    cv.style.height=ch2+"px";cv.height=Math.round(ch2*dpr);cx.setTransform(dpr,0,0,dpr,0,0);ox=(cw-v.w*scale)/2-v.x*scale;oy=PAD-v.y*scale;}}
+// 크게 보기: 구역 하나를 화면 가득(여유 30cm). 저장·공유·이미지에는 안 들어감
+let viewId="";function view(){const z=viewId&&S.items.find(i=>i.id===viewId&&i.type==="zone");if(!z)return null;const m=30,x=Math.max(0,z.x-z.w/2-m),y=Math.max(0,z.y-z.d/2-m);return{x,y,w:Math.min(S.room.w,z.x+z.w/2+m)-x,d:Math.min(S.room.d,z.y+z.d/2+m)-y};}
+function viewUI(){const zs=S.items.filter(i=>i.type==="zone"),r=$("plViewRow");r.hidden=!zs.length;if(!zs.find(z=>z.id===viewId))viewId="";
+  const html=`<option value="">전체 도면</option>`+zs.map(z=>`<option value="${z.id}">${esc(z.name||"구역")} (${z.w}×${z.d})</option>`).join("");if($("plView").innerHTML!==html)$("plView").innerHTML=html;$("plView").value=viewId;}
 function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*scale,cw=cv.width/(cv.width/parseFloat(cv.style.width)),ch=cv.height/(cv.width/parseFloat(cv.style.width));
   cx.fillStyle=S.pen==="pen"?"#fffdf8":"#fbf8f1";cx.fillRect(0,0,cw,ch);
   // 모눈: 50cm 옅게, 1m 조금 진하게
@@ -626,7 +632,7 @@ function roomArea(){let a=m2(S.room.w,S.room.d);S.items.forEach(i=>{if(i.type!==
 function areaTxt(){const a=roomArea();return `${fa(a)}㎡ (약 ${fa(a/PY)}평)`;}
 function clashes(){const fur=S.items.filter(i=>i.type==="rect"||i.type==="circle"),drs=S.items.filter(i=>i.type==="door"),hit=(a,b)=>Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2)>2&&Math.min(a.y+a.d/2,b.y+b.d/2)-Math.max(a.y-a.d/2,b.y-b.d/2)>2,nm=i=>i.name||(i.type==="circle"?"원":"사각형");
   const msgs=[],set=new Set();fur.forEach((a,i)=>{fur.slice(i+1).forEach(b=>{if(hit(a,b)){msgs.push(`${nm(a)}·${nm(b)} 겹침`);set.add(a);set.add(b);}});drs.forEach(d=>{if(hit(a,d)){msgs.push(`문 여는 자리에 ${nm(a)}`);set.add(a);}});});return{msgs,items:[...set]};}
-function render(){draw();panel();save();const e=$("plArea");if(e)e.textContent=`바닥 면적 ${areaTxt()} · 벽 두께 빼고 안쪽 치수로 계산`;const c=$("plClash");if(c){const m=clashes().msgs;c.hidden=!m.length;c.textContent=m.length?`빨간 점선 확인: ${m.slice(0,3).join(", ")}${m.length>3?` 외 ${m.length-3}곳`:""} (누르면 차례로 선택)`:"";}}
+function render(){viewUI();draw();panel();save();const e=$("plArea");if(e)e.textContent=`바닥 면적 ${areaTxt()} · 벽 두께 빼고 안쪽 치수로 계산`;const c=$("plClash");if(c){const m=clashes().msgs;c.hidden=!m.length;c.textContent=m.length?`빨간 점선 확인: ${m.slice(0,3).join(", ")}${m.length>3?` 외 ${m.length-3}곳`:""} (누르면 차례로 선택)`:"";}}
 function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:type==="void"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:type==="void"?150:60;
   const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(S.room.w/2,w/2,S.room.w-w/2)),y:snap(clamp(S.room.d/2,d/2,S.room.d-d/2))};
   if(type==="void"){it.x=S.room.w-w/2;it.y=d/2;it.h="";}else if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
@@ -635,6 +641,7 @@ function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type
   if(type==="zone"||type==="void")S.items.unshift(it);else S.items.push(it);sel=it.id;render();}
 let lock=store.get("ic_plan_lock",true)!==false;const STRUCT={zone:1,void:1,door:1,window:1};
 function lockUI(){const b=$("plLock");b.setAttribute("aria-pressed",lock);b.textContent=`벽·구역 고정 ${lock?"켬":"끔"}`;b.classList.toggle("on",lock);$("plLockTip").hidden=!lock;}
+$("plView").addEventListener("change",()=>{viewId=$("plView").value;render();});
 $("plLock").onclick=()=>{lock=!lock;store.set("ic_plan_lock",lock);lockUI();};lockUI();
 function hit(px,py){const x=(px-ox)/scale,y=(py-oy)/scale;const order=[...S.items].reverse().filter(i=>!lock||!STRUCT[i.type]||i.id===sel);
   return order.find(i=>i.type!=="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||order.find(i=>i.type==="zone"&&Math.abs(x-i.x)<=i.w/2&&Math.abs(y-i.y)<=i.d/2)||null;}
