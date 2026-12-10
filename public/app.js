@@ -727,7 +727,10 @@ if(/^#p=/.test(location.hash)){try{const o=dec(location.hash.slice(3));push();S=
 fromHash();window.addEventListener("hashchange",()=>{fromHash();render();});
 $("plClash").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("plClash").click();}});
 $("plClash").addEventListener("click",()=>{const c=clashes().items;if(!c.length)return;const i=c.findIndex(x=>x.id===sel);sel=c[(i+1)%c.length].id;render();cv.focus();});
-$("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;render();cv.focus();});
+$("plList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;sel=b.dataset.id;
+  // 크게 보기 중 화면 밖의 것을 고르면: 구역이면 그 구역으로, 아니면 전체 도면으로
+  const v=view(),it=cur();if(v&&it&&(it.x+it.w/2<=v.x||it.x-it.w/2>=v.x+v.w||it.y+it.d/2<=v.y||it.y-it.d/2>=v.y+v.d))viewId=it.type==="zone"?it.id:"";
+  render();cv.focus();});
 document.querySelectorAll("#plNames .chip").forEach(b=>b.addEventListener("click",()=>{const s=cur();const n=b.textContent.trim();
   const bw=+b.dataset.w,bd=+b.dataset.d;
   if(s&&(s.type==="rect"||s.type==="circle")&&!s.name){push();s.name=n;if(bw){s.w=bw;s.d=bd;fit(s);}render();}else{add(b.dataset.z?"zone":"rect",n);if(bw){const t=cur();t.w=bw;t.d=bd;fit(t);render();}}}));
