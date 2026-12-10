@@ -682,6 +682,7 @@ $("plTurn").onclick=()=>{push();const D=S.room.d;S.items.forEach(i=>{const x=i.x
 $("plFlip").onclick=()=>{if(!S.items.length)return;push();S.items.forEach(i=>{i.x=S.room.w-i.x;if(i.type==="door"){const r=i.rot||0,b={0:0,1:3,2:2,3:1}[r%4];i.rot=b+(r>=4?0:4);}});render();};
 $("plUndo").onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());if(!cur())sel=null;render();};
 $("plRedo").onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());if(!cur())sel=null;render();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){sel=null;render();}});
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=="z"||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;e.preventDefault();(e.shiftKey?$("plRedo"):$("plUndo")).click();});
 $("plClear").onclick=()=>{if(!clearArm){clearArm=true;$("plClear").textContent="한 번 더 누르면 모두 지워요";setTimeout(()=>{clearArm=false;$("plClear").textContent="새 도면";},3000);return;}
   clearArm=false;$("plClear").textContent="새 도면";push();S.items=[];sel=null;render();};
