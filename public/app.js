@@ -561,9 +561,10 @@ function door(x,y,w,h,rot,r){cx.save();cx.translate(x+w/2,y+h/2);const q=rot%4,m
 // 창문이 벽에 붙어 있으면 벽선 위(벽 두께 안)에 걸쳐 그림
 const x0w=it=>ox+(it.x-it.w/2)*scale,y0w=it=>oy+(it.y-it.d/2)*scale;
 const cm=v=>v>=100&&v%100===0?`${v/100}m`:`${v}`;
+const furList=()=>S.items.filter(i=>i.type==="rect"||i.type==="circle");
 function layout(){const cw=layout.exp?Math.max(wrap.clientWidth,1000):wrap.clientWidth;PAD=cw<480?36:46;const W=S.room.w,D=S.room.d;
   scale=Math.min((cw-PAD*2)/W,((layout.exp?900:Math.min(innerHeight*0.62,640))-PAD*2)/D);scale=Math.max(scale,0.05);
-  const ch=Math.round(D*scale+PAD*2+(layout.exp?30:0));const dpr=layout.exp?Math.max(2,devicePixelRatio||1):(devicePixelRatio||1);
+  const nf=layout.exp?furList().length:0,ch=Math.round(D*scale+PAD*2+(layout.exp?30+(nf?30+Math.ceil(nf/2)*22:0):0));const dpr=layout.exp?Math.max(2,devicePixelRatio||1):(devicePixelRatio||1);
   cv.style.width=cw+"px";cv.style.height=ch+"px";cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
   ox=(cw-W*scale)/2;oy=PAD;}
 function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*scale,cw=cv.width/(cv.width/parseFloat(cv.style.width)),ch=cv.height/(cv.width/parseFloat(cv.style.width));
@@ -608,7 +609,9 @@ function draw(exp){layout.exp=!!exp;layout();const W=S.room.w*scale,D=S.room.d*s
       if(dir==="T"){cx.moveTo(cxM,y-px);cx.lineTo(cxM,y);cx.stroke();text(`${g}`,cxM+14,y-px/2,12,col);}
       if(dir==="B"){const yb=y+s.d*scale;cx.moveTo(cxM,yb);cx.lineTo(cxM,yb+px);cx.stroke();text(`${g}`,cxM+14,yb+px/2,12,col);}}
     cx.restore();}
-  if(exp){text(`배치도 · ${S.room.w}×${S.room.d} cm · 바닥 ${areaTxt()}`,ox,oy+D+30,16,null,"left");text("interior.yoonjoosung.com · 단위 cm · 참고용 배치",ox,oy+D+50,12,"#8a847c","left");}
+  if(exp){text(`배치도 · ${S.room.w}×${S.room.d} cm · 바닥 ${areaTxt()}`,ox,oy+D+30,16,null,"left");text("interior.yoonjoosung.com · 단위 cm · 참고용 배치",ox,oy+D+50,12,"#8a847c","left");
+    const fl=furList();if(fl.length){const y0=oy+D+86,half=Math.ceil(fl.length/2),lx=W>=600?ox:PAD,colW=(W>=600?W:cw-2*PAD)/2;text(`가구 ${fl.length}개 (가로×세로, 높이)`,lx,y0,14,null,"left");
+      fl.forEach((i,n)=>{const c=n<half?0:1,rw=n%half;text(`${n+1}. ${i.name||(i.type==="circle"?"원":"사각형")}  ${i.w}×${i.d}${i.h?`, h${i.h}`:""}`,lx+c*colW,y0+22+rw*22,13,"#4a453e","left");});}}
 }
 function panel(){const s=cur();$("plSel").hidden=!s;$("plNone").hidden=!!s;
   if(s){$("plName").value=s.name||"";$("plW").value=s.w;$("plD").value=s.d;$("plH").value=s.h||"";$("plH").disabled=s.type==="zone";
