@@ -700,7 +700,7 @@ let tplArm=null;
 document.querySelectorAll("#plTpl .chip").forEach(b=>b.addEventListener("click",()=>{const t=TPL[b.dataset.t];if(!t)return;const msg=$("plTplMsg");
   if(S.items.length&&tplArm!==b.dataset.t){tplArm=b.dataset.t;msg.textContent=`지금 그린 도면이 "${b.textContent}" 예시로 바뀌어요. 한 번 더 누르면 불러옵니다. (되돌리기로 돌아올 수 있어요)`;setTimeout(()=>{if(tplArm===b.dataset.t){tplArm=null;msg.textContent="";}},4000);return;}
   tplArm=null;push();S.room={...t.room};S.items=t.items.map(i=>({...i,id:uid()}));sel=null;
-  msg.textContent=`"${b.textContent}" 예시를 불러왔어요 (전체 ${t.room.w}×${t.room.d} cm, 위쪽이 현관, 아래쪽이 거실 창). 흔한 구조를 단순화한 예시라 우리 집 치수로 고쳐 쓰세요. 방 배치가 반대면 아래 "좌우 뒤집기"를 누르세요.`;render();}));
+  msg.textContent=`"${b.textContent}" 예시를 불러왔어요 (전체 ${t.room.w}×${t.room.d} cm, 위쪽이 현관, 아래쪽이 거실 창). 흔한 구조를 단순화한 예시라 우리 집 치수로 고쳐 쓰세요. 방 배치가 반대면 아래 "좌우 뒤집기"를 누르세요.${t.items.some(i=>i.type==="zone")&&innerWidth<600?" 화면이 작으면 도면 위 \"크게 보기\"에서 방 하나를 골라 크게 고칠 수 있어요.":""}`;render();}));
 // 보관함: 여러 도면을 이름 붙여 이 브라우저에 보관 (최대 20개)
 let saved=store.get("ic_plans",[]);if(!Array.isArray(saved))saved=[];let loadArm=null;
 const esc=t=>String(t).replace(/[<&"]/g,c=>({"<":"&lt;","&":"&amp;",'"':"&quot;"})[c]);
