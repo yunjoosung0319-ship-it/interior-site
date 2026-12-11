@@ -634,10 +634,11 @@ function clashes(){const fur=S.items.filter(i=>i.type==="rect"||i.type==="circle
   const msgs=[],set=new Set();fur.forEach((a,i)=>{fur.slice(i+1).forEach(b=>{if(hit(a,b)){msgs.push(`${nm(a)}·${nm(b)} 겹침`);set.add(a);set.add(b);}});drs.forEach(d=>{if(hit(a,d)){msgs.push(`문 여는 자리에 ${nm(a)}`);set.add(a);}});});return{msgs,items:[...set]};}
 function render(){viewUI();draw();panel();save();const e=$("plArea");if(e)e.textContent=`바닥 면적 ${areaTxt()} · 벽 두께 빼고 안쪽 치수로 계산`;const c=$("plClash");if(c){const m=clashes().msgs;c.hidden=!m.length;c.textContent=m.length?`빨간 점선 확인: ${m.slice(0,3).join(", ")}${m.length>3?` 외 ${m.length-3}곳`:""} (누르면 차례로 선택)`:"";}}
 function add(type,name){push();const w=type==="zone"?Math.min(250,S.room.w):type==="circle"?100:type==="door"?90:type==="window"?150:type==="void"?150:120,d=type==="zone"?Math.min(200,S.room.d):type==="circle"?100:type==="door"?90:type==="window"?15:type==="void"?150:60;
-  const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(S.room.w/2,w/2,S.room.w-w/2)),y:snap(clamp(S.room.d/2,d/2,S.room.d-d/2))};
+  const vz=view()&&S.items.find(i=>i.id===viewId),R=vz&&vz.w>=w&&vz.d>=d?{x:vz.x-vz.w/2,y:vz.y-vz.d/2,w:vz.w,d:vz.d}:{x:0,y:0,w:S.room.w,d:S.room.d};// 크게 보는 중이면 보이는 구역 안에 놓기
+  const it={id:uid(),type,name:name||"",w,d,h:type==="zone"?0:"",x:snap(clamp(R.x+R.w/2,w/2,S.room.w-w/2)),y:snap(clamp(R.y+R.d/2,d/2,S.room.d-d/2))};
   if(type==="void"){it.x=S.room.w-w/2;it.y=d/2;it.h="";}else if(type==="door"){it.rot=0;it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.78,w/2,S.room.w-w/2));}else if(type==="window"){it.y=S.room.d-d/2;it.x=snap(clamp(S.room.w*.3,w/2,S.room.w-w/2));}
   else if(type!=="zone"){const others=S.items.filter(i=>i.type!=="zone"),free=(x,y)=>others.every(o=>Math.abs(x-o.x)>=(w+o.w)/2+10||Math.abs(y-o.y)>=(d+o.d)/2+10);
-    outer:for(let y=d/2+10;y<=S.room.d-d/2;y+=20)for(let x=w/2+10;x<=S.room.w-w/2;x+=20)if(free(x,y)){it.x=snap(x);it.y=snap(y);break outer;}}
+    outer:for(let y=Math.max(d/2,R.y+d/2+10);y<=Math.min(S.room.d,R.y+R.d)-d/2;y+=20)for(let x=Math.max(w/2,R.x+w/2+10);x<=Math.min(S.room.w,R.x+R.w)-w/2;x+=20)if(free(x,y)){it.x=snap(x);it.y=snap(y);break outer;}}
   if(type==="zone"||type==="void")S.items.unshift(it);else S.items.push(it);sel=it.id;render();}
 let lock=store.get("ic_plan_lock",true)!==false;const STRUCT={zone:1,void:1,door:1,window:1};
 function lockUI(){const b=$("plLock");b.setAttribute("aria-pressed",lock);b.textContent=`벽·구역 고정 ${lock?"켬":"끔"}`;b.classList.toggle("on",lock);$("plLockTip").hidden=!lock;}
